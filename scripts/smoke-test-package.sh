@@ -77,4 +77,4 @@ find downloads -name '*.nupkg' ! -ipath 'downloads/paybridge.sdk/*' \
 dotnet restore "$app" --configfile offline.config --packages "$work/offline-packages" \
   --force --no-http-cache -p:NuGetAudit=false -p:PayBridgePackageVersion="$version"
 dotnet build "$app" --configuration Release --no-restore -p:PayBridgePackageVersion="$version"
-dotnet run --project "$app" --configuration Release --no-build -- --smoke
+dotnet run --project "$app" --configuration Release --no-build -p:PayBridgePackageVersion="$version" -- --smoke

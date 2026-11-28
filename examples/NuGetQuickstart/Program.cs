@@ -56,10 +56,10 @@ static async Task VerifyPackagedSdkAsync(IServiceProvider services)
         {
             ["ConnectionStrings:PayBridgeDbContext"] = "Server=localhost;Database=paybridge"
         }).Build();
-    var registrations = new ServiceCollection();
-    registrations.AddDBRepository(configuration, "SqlServer");
-    using var sqlServerServices = registrations.BuildServiceProvider();
-    using var databaseScope = sqlServerServices.CreateScope();
+    var sqlServerBuilder = Host.CreateApplicationBuilder();
+    sqlServerBuilder.Services.AddDBRepository(configuration, "SqlServer");
+    using var sqlServerHost = sqlServerBuilder.Build();
+    using var databaseScope = sqlServerHost.Services.CreateScope();
     if (!databaseScope.ServiceProvider.GetRequiredService<PayBridgeDbContext>().Database.IsSqlServer())
     {
         throw new InvalidOperationException("The package failed to register the SQL Server repository.");
