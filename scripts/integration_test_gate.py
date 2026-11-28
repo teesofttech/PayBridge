@@ -3,8 +3,10 @@
 
 import argparse
 import os
+import re
 import sys
 import xml.etree.ElementTree as ET
+from decimal import Decimal
 from pathlib import Path
 from typing import Mapping, NamedTuple, Sequence
 
@@ -13,6 +15,7 @@ class Provider(NamedTuple):
     name: str
     required_secrets: tuple[str, ...]
     test_filter: str
+    manual_only: bool = False
 
 
 class ProviderSummary(NamedTuple):
@@ -29,6 +32,16 @@ PROVIDERS = {
         required_secrets=("PEACH_ENTITY_ID", "PEACH_ACCESS_TOKEN"),
         test_filter="FullyQualifiedName~PayBridge.SDK.Test.Integration.PeachPayments",
     ),
+    "flutterwave": Provider(
+        name="flutterwave",
+        required_secrets=(
+            "FLUTTERWAVE_SECRET_KEY",
+            "FLUTTERWAVE_REFUND_TRANSACTION_REFERENCE",
+            "FLUTTERWAVE_REFUND_AMOUNT",
+        ),
+        test_filter="FullyQualifiedName~PayBridge.SDK.Test.Integration.FlutterwaveRefundIntegrationTests",
+        manual_only=True,
+    ),
 }
 
 
@@ -38,7 +51,11 @@ def create_plan(gateway: str, environment: Mapping[str, str]) -> list[Provider]:
         supported = ", ".join(["all", *PROVIDERS])
         raise ValueError(f"Unsupported gateway '{gateway}'. Supported values: {supported}")
 
-    candidates = list(PROVIDERS.values()) if selected == "all" else [PROVIDERS[selected]]
+    candidates = (
+        [provider for provider in PROVIDERS.values() if not provider.manual_only]
+        if selected == "all"
+        else [PROVIDERS[selected]]
+    )
     configured = []
     missing_by_provider = {}
     for provider in candidates:
@@ -50,6 +67,8 @@ def create_plan(gateway: str, environment: Mapping[str, str]) -> list[Provider]:
         if missing:
             missing_by_provider[provider.name] = missing
         else:
+            if provider.name == "flutterwave":
+                validate_flutterwave_settings(environment)
             configured.append(provider)
 
     if selected != "all" and missing_by_provider:
@@ -64,6 +83,15 @@ def create_plan(gateway: str, environment: Mapping[str, str]) -> list[Provider]:
         raise ValueError(f"No sandbox provider is configured. {details}")
 
     return configured
+
+
+def validate_flutterwave_settings(environment: Mapping[str, str]) -> None:
+    if not environment["FLUTTERWAVE_SECRET_KEY"].startswith("FLWSECK_TEST-"):
+        raise ValueError("FLUTTERWAVE_SECRET_KEY must be a Flutterwave test-mode secret key")
+
+    amount = environment["FLUTTERWAVE_REFUND_AMOUNT"]
+    if not re.fullmatch(r"(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)", amount) or Decimal(amount) <= 0:
+        raise ValueError("FLUTTERWAVE_REFUND_AMOUNT must be a positive decimal")
 
 
 def read_trx(path: Path, provider: str) -> ProviderSummary:

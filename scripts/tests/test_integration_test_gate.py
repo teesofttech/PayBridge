@@ -25,6 +25,7 @@ class IntegrationTestGateTests(unittest.TestCase):
 
         self.assertIn("type: choice", workflow)
         self.assertIn("- peachpayments", workflow)
+        self.assertIn("- flutterwave", workflow)
         self.assertNotIn("e.g. paystack, flutterwave", workflow)
 
     def test_pull_request_ci_runs_gate_unit_tests(self):
@@ -54,6 +55,35 @@ class IntegrationTestGateTests(unittest.TestCase):
             "FullyQualifiedName~PayBridge.SDK.Test.Integration.PeachPayments",
             plan[0].test_filter,
         )
+
+    def test_flutterwave_is_excluded_from_default_plan(self):
+        settings = dict(self._flutterwave_settings(), PEACH_ENTITY_ID="entity", PEACH_ACCESS_TOKEN="token")
+        self.assertEqual(["peachpayments"], [provider.name for provider in gate.create_plan("all", settings)])
+
+    def test_flutterwave_manual_plan_selects_only_the_refund_test(self):
+        plan = gate.create_plan("flutterwave", self._flutterwave_settings())
+        self.assertEqual(1, len(plan))
+        self.assertEqual("flutterwave", plan[0].name)
+        self.assertTrue(plan[0].test_filter.endswith(".FlutterwaveRefundIntegrationTests"))
+
+    def test_flutterwave_rejects_live_credentials_without_displaying_the_value(self):
+        settings = dict(self._flutterwave_settings(), FLUTTERWAVE_SECRET_KEY="live-key-fixture")
+        with self.assertRaisesRegex(ValueError, "FLUTTERWAVE_SECRET_KEY") as error:
+            gate.create_plan("flutterwave", settings)
+        self.assertNotIn("live-key-fixture", str(error.exception))
+
+    def test_flutterwave_rejects_invalid_refund_amounts(self):
+        for amount in ("0", "-1", "NaN", "1e2", "inf"):
+            with self.subTest(amount=amount), self.assertRaisesRegex(ValueError, "FLUTTERWAVE_REFUND_AMOUNT"):
+                gate.create_plan("flutterwave", dict(self._flutterwave_settings(), FLUTTERWAVE_REFUND_AMOUNT=amount))
+
+    @staticmethod
+    def _flutterwave_settings():
+        return {
+            "FLUTTERWAVE_SECRET_KEY": "FLWSECK_TEST-" + "fixture",
+            "FLUTTERWAVE_REFUND_TRANSACTION_REFERENCE": "sandbox-fixture",
+            "FLUTTERWAVE_REFUND_AMOUNT": "1.25",
+        }
 
     def test_all_rejects_run_when_no_provider_is_configured(self):
         with self.assertRaisesRegex(ValueError, "No sandbox provider"):

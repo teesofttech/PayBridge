@@ -36,10 +36,17 @@ FLUTTERWAVE_REFUND_AMOUNT
 ```
 
 `FLUTTERWAVE_REFUND_TRANSACTION_REFERENCE` must identify a dedicated successful
-sandbox payment. Replace the fixture after it has been fully refunded. Never use
+sandbox payment. Replace the fixture after each accepted refund. Never use
 live credentials or a customer transaction.
 
-Run the test with:
+To run in GitHub Actions, add these names to the `integration` environment
+secrets. Open **Integration Tests**, select **Run workflow**, and choose
+`flutterwave`. The scheduled run and the default `all` selection exclude
+the refund suite. Use a test-mode secret key beginning with `FLWSECK_TEST-`.
+The workflow summary and test artefact record whether the refund was accepted.
+A pending status can still require reconciliation with Flutterwave.
+
+To run the test locally:
 
 ```bash
 dotnet test PayBridge.SDK.Test/PayBridge.SDK.Test.csproj \
