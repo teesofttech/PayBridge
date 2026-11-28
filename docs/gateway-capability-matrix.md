@@ -1,42 +1,52 @@
 # Gateway Capability Matrix
 
-This matrix documents implemented SDK capabilities at a feature-contract level.
+The matrix records operations visible in the SDK source and the providers
+supported by its webhook signature verifier. Merchant account permissions,
+country, currency and payment method can affect availability.
 
-Notes:
+See [Automatic gateway routing](automatic-gateway-routing.md) for the SDK's
+currency groups and routing rules. Confirm the currencies and payment methods
+available on your merchant account with the provider.
 
-- Status reflects SDK adapter support, not merchant-account enablement.
-- Provider dashboards and account permissions can still block runtime operations.
-- For webhook handling, only providers with implemented signature contracts should use public webhook endpoints.
+| Gateway | Create | Verify | Refund Adapter | Webhook Signature Contract | Auth Pattern |
+| --- | --- | --- | --- | --- | --- |
+| Paystack | Yes | Yes | Yes | Yes | Bearer secret key + HMAC-SHA512 webhook signature |
+| Flutterwave | Yes | Yes | Yes | Yes | Bearer secret key + Base64 HMAC webhook signature |
+| Stripe | Yes | Yes | Yes | Yes | Bearer secret key + signed timestamp webhook |
+| Checkout.com | Yes | Yes | Yes | Yes | Bearer secret key + webhook signature |
+| BenefitPay | Yes | Yes | Yes | No | Merchant ID and API key |
+| Knet | Yes | Yes | Yes | No | Transport credentials |
+| Monnify | Yes | Yes | Yes | Yes | OAuth2-style secret flow + webhook signature |
+| Squad | Yes | Yes | Yes | Yes | Bearer secret key + webhook signature |
+| Korapay | Yes | Yes | Yes | Yes | Bearer secret key + data-field signature |
+| Interswitch | Yes | Yes | Yes | No | OAuth2 + HMAC request signing |
+| Remita | Yes | Yes | Yes | No | Hash-based API credentials |
+| OPay | Yes | Yes | Yes | No | HMAC request signing |
+| DPO Group | Yes | Yes | Yes | No | XML API token model |
+| PawaPay | Yes | Yes | Yes | No | Bearer token |
+| PeachPayments | Yes | Yes | Yes | Yes | Bearer AccessToken + signed webhook tuple |
 
-| Gateway | Create | Verify | Refund Adapter | Webhook Signature Contract | Auth Pattern | Primary Currencies |
-|---|---|---|---|---|---|---|
-| Paystack | Yes | Yes | Yes | Yes | Bearer secret key + HMAC-SHA512 webhook signature | NGN, GHS, ZAR, USD, KES |
-| Flutterwave | Yes | Yes | Yes | Yes | Bearer secret key + Base64 HMAC webhook signature | NGN, GHS, KES, ZAR, UGX, USD, EUR, GBP |
-| Stripe | Yes | Yes | Yes | Yes | Bearer secret key + signed timestamp webhook | USD, EUR, GBP, AUD, CAD, JPY |
-| Checkout.com | Yes | Yes | Yes | Yes | Bearer secret key + webhook signature | USD, EUR, GBP, AED |
-| BenefitPay | Yes | Yes | Yes | No | Merchant API key/secret | BHD |
-| Knet | Yes | Yes | Yes | No | Transport credentials | KWD |
-| Monnify | Yes | Yes | Yes | Yes | OAuth2-style secret flow + webhook signature | NGN |
-| Squad | Yes | Yes | Yes | Yes | Bearer secret key + webhook signature | NGN |
-| Korapay | Yes | Yes | Yes | Yes | Bearer secret key + data-field signature | NGN, GHS, KES |
-| Interswitch | Yes | Yes | Yes | No | OAuth2 + HMAC request signing | NGN |
-| Remita | Yes | Yes | Yes | No | Hash-based API credentials | NGN |
-| OPay | Yes | Yes | Yes | No | HMAC request signing | NGN |
-| DPO Group | Yes | Yes | Yes | No | XML API token model | KES, GHS, UGX, ZAR, USD |
-| PawaPay | Yes | Yes | Yes | No (dedicated signature protocol not yet implemented) | Bearer token | GHS, TZS, UGX, RWF, ZMW |
-| PeachPayments | Yes | Yes | Yes | Yes | Bearer AccessToken + signed webhook tuple | ZAR, KES, NGN, BWP, USD |
+## Test evidence
+
+- PeachPayments has mocked create, verify and refund tests, plus an opt-in
+  sandbox suite.
+- Flutterwave has mocked refund tests and an
+  [opt-in sandbox refund test](flutterwave-refunds.md#sandbox-verification).
+- Sandbox test availability describes the tests included in the repository.
+  Consult [Integration testing](integration-testing.md) and GitHub Actions for
+  recorded runs. Other rows describe adapter implementation.
 
 ## Operational Guidance
 
-## Use explicit provider webhooks when signature contracts exist
+### Use explicit provider webhooks when signature contracts exist
 
 - Configure callback paths as /api/webhook/{gateway} and map each provider dashboard to its provider-specific route.
 
-## Do not expose generic public webhooks for unsupported signature-contract providers
+### Do not expose generic public webhooks for unsupported signature-contract providers
 
 - Providers without implemented signature verification should rely on server-to-server verification workflows before state change.
 
-## Refund behavior in production
+### Refund behavior in production
 
 - Adapter support means the SDK has a refund path.
 - Provider-side final status can still be Pending or Failed based on asynchronous processing, entitlement, and transaction state.

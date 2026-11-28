@@ -1,13 +1,15 @@
 # PayBridge Documentation
 
-<div class="hero">
+<div class="hero" markdown="1">
   <div class="hero__eyebrow">Production-grade Payment Orchestration for .NET</div>
   <h1>Build once. Route safely. Operate confidently.</h1>
   <p>
     PayBridge gives your team one integration surface for multi-gateway payments,
     verification, refunds, webhook security, and operational safeguards.
   </p>
-  <a class="hero__cta" href="quickstart/">Start with Quick Start</a>
+
+[Start with Quick Start](quickstart.md){ .hero__cta }
+
 </div>
 
 ## What You Get

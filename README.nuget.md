@@ -19,19 +19,19 @@ PayBridge.SDK is an open-source .NET 8 library that provides a **single, unified
 ## Supported Gateways
 
 | Gateway | Region | Currency | Auth Method |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **Flutterwave** | Global / Africa | NGN, USD, GBP, EUR, … | Secret Key |
 | **Paystack** | Nigeria / Africa | NGN, GHS, ZAR | Secret Key |
 | **Stripe** | Global | USD, GBP, EUR, … | Secret Key |
 | **Checkout.com** | Global | Multi-currency | Secret + Public Key |
-| **Monnify** | Nigeria | NGN | OAuth2 ******
-| **Squad (GTCo)** | Nigeria | NGN | ******
-| **Korapay** | Nigeria / Africa | NGN | ******
+| **Monnify** | Nigeria | NGN | OAuth2 ****** |
+| **Squad (GTCo)** | Nigeria | NGN | ****** |
+| **Korapay** | Nigeria / Africa | NGN | ****** |
 | **Interswitch / Quickteller** | Nigeria | NGN | OAuth2 + HMAC-SHA512 |
 | **Remita** | Nigeria | NGN | SHA512 Hash |
 | **OPay** | Nigeria / Africa | NGN | HMAC-SHA512 |
 | **DPO Group** | Africa (19+ countries) | KES, GHS, UGX, ZAR, USD | XML API v6 |
-| **PawaPay** | Africa (mobile money) | GHS, TZS, UGX, RWF, ZMW, … | REST ******
+| **PawaPay** | Africa (mobile money) | GHS, TZS, UGX, RWF, ZMW, … | REST ****** |
 | **BenefitPay** | Bahrain / GCC | BHD | Merchant API |
 | **Knet** | Kuwait | KWD | Transport Key |
 | **Peach Payments** | South Africa / Kenya / Nigeria / Botswana | ZAR, KES, NGN, BWP, USD | Bearer AccessToken + EntityId |
@@ -350,7 +350,7 @@ builder.Services.AddDBRepository(builder.Configuration, "MySql");
 Accepted `DatabaseProvider` values in `appsettings.json`:
 
 | Value | Provider |
-|---|---|
+| --- | --- |
 | `MSSQL` / `SqlServer` | SQL Server |
 | `Npgsql` / `PostgreSQL` / `Postgres` | PostgreSQL |
 | `MySql` | MySQL |
@@ -362,7 +362,7 @@ Accepted `DatabaseProvider` values in `appsettings.json`:
 ### `PaymentRequest`
 
 | Property | Type | Description |
-|---|---|---|
+| --- | --- | --- |
 | `Amount` | `decimal` | Payment amount |
 | `Currency` | `string` | ISO currency code (e.g. `NGN`, `USD`) |
 | `Description` | `string` | Payment description |
@@ -378,7 +378,7 @@ Accepted `DatabaseProvider` values in `appsettings.json`:
 ### `PaymentResponse`
 
 | Property | Type | Description |
-|---|---|---|
+| --- | --- | --- |
 | `Success` | `bool` | `true` if payment was initiated successfully |
 | `TransactionReference` | `string` | Unique transaction reference |
 | `Message` | `string` | Gateway message |
@@ -389,7 +389,7 @@ Accepted `DatabaseProvider` values in `appsettings.json`:
 ### `VerificationResponse`
 
 | Property | Type | Description |
-|---|---|---|
+| --- | --- | --- |
 | `Success` | `bool` | `true` if verification succeeded |
 | `TransactionReference` | `string` | Transaction reference |
 | `Amount` | `decimal` | Amount charged |
@@ -403,7 +403,7 @@ Accepted `DatabaseProvider` values in `appsettings.json`:
 ### `RefundRequest`
 
 | Property | Type | Description |
-|---|---|---|
+| --- | --- | --- |
 | `TransactionReference` | `string` | Reference of the payment to refund |
 | `Amount` | `decimal` | Amount to refund |
 | `Reason` | `string` | Reason for the refund |
@@ -411,7 +411,7 @@ Accepted `DatabaseProvider` values in `appsettings.json`:
 ### `PaymentGatewayType` Enum
 
 | Value | Gateway |
-|---|---|
+| --- | --- |
 | `0` | Automatic |
 | `1` | Flutterwave |
 | `2` | Paystack |

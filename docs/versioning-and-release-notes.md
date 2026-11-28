@@ -10,7 +10,7 @@ PayBridge follows semantic versioning for package publication.
 
 ## Release Triggers
 
-- Tag pattern: v*.*.*
+- Tag pattern: `v*.*.*`, for example `v1.2.0`.
 - NuGet publish workflow builds and pushes package from tagged commit.
 - GitHub release is created from the same tag.
 
@@ -46,16 +46,14 @@ Recommended expansion:
 
 ## Release Notes
 
-## Current line highlights
-
-## v1.2.x
+### v1.2.x
 
 - PeachPayments gateway support and related operational/security hardening.
 - Webhook security enforcement and replay-safety improvements.
 - Startup configuration validation improvements for enabled/default gateways.
 - Documentation portal redesign and quality gates.
 
-## Template for next release
+### Template for next release
 
 ```markdown
 ## vX.Y.Z - Release title

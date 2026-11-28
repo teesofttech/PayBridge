@@ -4,7 +4,7 @@ This cookbook gives practical, end-to-end integration patterns with production-o
 
 ## Flow 1: Create Payment -> Redirect -> Verify -> Fulfill
 
-## Request (Create)
+### Create request
 
 ```json
 {
@@ -21,7 +21,10 @@ This cookbook gives practical, end-to-end integration patterns with production-o
 }
 ```
 
-## Server workflow
+In this example, `paymentMethodType: 0` selects `PaymentMethodType.Card` and
+`gateway: 2` selects `PaymentGatewayType.Paystack`.
+
+### Checkout workflow
 
 1. Call CreatePaymentAsync with explicit gateway when possible.
 2. Persist order as Pending with transaction reference.
@@ -29,7 +32,7 @@ This cookbook gives practical, end-to-end integration patterns with production-o
 4. On redirect or webhook, call VerifyPaymentAsync.
 5. Fulfill only when provider verification confirms success and expected amount/currency.
 
-## Production checklist
+### Checkout checklist
 
 - Never fulfill based only on redirect query or webhook payload body.
 - Compare verified amount/currency/reference against original order.
@@ -37,17 +40,17 @@ This cookbook gives practical, end-to-end integration patterns with production-o
 
 ## Flow 2: Automatic Routing with Fallback
 
-## Goal
+### Routing goal
 
 Route by currency while preserving deterministic behavior and safe fallback.
 
-## Pattern
+### Gateway selection
 
 1. Keep gateway config explicit and validated on startup.
 2. Set DefaultGateway only when it is compatible and configured.
 3. Reject unsupported combinations before external provider calls.
 
-## Production checklist
+### Routing checklist
 
 - Monitor selected gateway and routing reason in structured logs.
 - Keep per-provider callback URLs aligned with actual selected provider.
@@ -55,7 +58,7 @@ Route by currency while preserving deterministic behavior and safe fallback.
 
 ## Flow 3: Secure Webhooks
 
-## Pattern
+### Webhook verification
 
 1. Preserve raw request body bytes.
 2. Verify provider signature before JSON parsing.
@@ -63,7 +66,7 @@ Route by currency while preserving deterministic behavior and safe fallback.
 4. Apply replay protection and idempotent processing.
 5. Re-verify transaction with provider API before final state update.
 
-## Production checklist
+### Webhook checklist
 
 - Do not log full webhook payloads, signatures, or secrets.
 - Keep webhook timestamp tolerance tight and clocks synchronized.
@@ -71,14 +74,14 @@ Route by currency while preserving deterministic behavior and safe fallback.
 
 ## Flow 4: Refund Request and Reconciliation
 
-## Pattern
+### Refund workflow
 
 1. Accept refund request with explicit amount and reason.
 2. Call RefundPaymentAsync.
 3. Persist refund attempt with provider status and reference.
 4. Reconcile pending refunds asynchronously until terminal state.
 
-## Production checklist
+### Refund checklist
 
 - Treat refund as asynchronous by default.
 - Guard against duplicate refund submissions with idempotency keys.
