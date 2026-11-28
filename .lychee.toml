@@ -10,7 +10,5 @@ exclude = [
   "127.0.0.1",
   '^https?://([a-zA-Z0-9-]+\.)*example\.com([/:?#]|$)',
   "https://developer.flutterwave.com",
-  "https://dashboard.paystack.com/#/settings/developers",
-  # Squad returns HTTP 403 to the automated checker.
-  '^https://docs\.squadco\.com/webhook-direct-url/signature-validation/?$'
+  "https://dashboard.paystack.com/#/settings/developers"
 ]

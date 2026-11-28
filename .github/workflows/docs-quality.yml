@@ -47,10 +47,25 @@ jobs:
             README.md
             README.nuget.md
 
-      - name: Link check
+      - name: Check repository links
         uses: lycheeverse/lychee-action@v2
         with:
           args: >-
+            --offline
+            --config .lychee.toml
+            docs/**/*.md
+            README.md
+            README.nuget.md
+          fail: true
+
+      # Provider websites can block automated requests or return transient errors.
+      - name: Check external links
+        continue-on-error: true
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --scheme https
+            --scheme http
             --config .lychee.toml
             docs/**/*.md
             README.md
