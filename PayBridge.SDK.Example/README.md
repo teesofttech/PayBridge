@@ -18,8 +18,8 @@
    - [Scenario 4 — Webhooks](#scenario-4--webhooks)
    - [Scenario 5 — Redirect-back verification](#scenario-5--redirect-back-verification)
    - [Scenario 6 — Refunds](#scenario-6--refunds)
-5. [Configuration Reference](#-configuration-reference)
-6. [Webhook Setup (local dev)](#-webhook-setup-local-dev)
+5. [Configuration Reference](#configuration-reference)
+6. [Webhook Setup (local dev)](#webhook-setup-local-dev)
 7. [Common Errors & Fixes](#-common-errors--fixes)
 
 ---
@@ -62,7 +62,7 @@ Swagger loads at the root URL `/`. Try **POST /api/payment** first.
 
 ## 📁 Project Structure
 
-```
+```text
 PayBridge.SDK.Example/
 │
 ├── Program.cs                   ← DI registration — read this first
@@ -119,6 +119,7 @@ PayBridge.SDK.Example/
 > `3` = Stripe, `9` = Korapay … see `PaymentGatewayType` enum for all values.
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -203,6 +204,7 @@ Never fulfil an order based only on the redirect-back URL.
 **Endpoint:** `POST /api/webhook/{gateway}`
 
 The controller:
+
 1. Receives the raw gateway POST body.
 2. Verifies the provider signature before parsing the JSON body.
 3. Rejects missing, invalid, stale, and unsupported signatures without side effects.
@@ -210,7 +212,7 @@ The controller:
 5. Calls `IPaymentService.VerifyPaymentAsync()` to **confirm** the status server-side.
 6. Updates the in-memory order store.
 
-**Testing locally** — see [Webhook Setup (local dev)](#-webhook-setup-local-dev).
+**Testing locally** — see [Webhook Setup (local dev)](#webhook-setup-local-dev).
 
 ---
 
@@ -272,11 +274,11 @@ For a **partial refund** (₦2,500 of a ₦5,000 charge):
 }
 ```
 
-Gateways with refund support: **Paystack ✓ | Flutterwave ✓ | Stripe ✓ | Korapay ✓ | PeachPayments ✓**
+See the [gateway capability matrix](https://teesofttech.github.io/PayBridge/gateway-capability-matrix/) for the current refund adapter list and sandbox evidence. Provider-side permissions and final refund status can vary.
 
 ---
 
-## ⚙️ Configuration Reference
+## Configuration Reference
 
 Gateway configuration is bound under `PaymentGatewayConfig`. Tracked
 `appsettings*.json` files contain only placeholders; use .NET user-secrets for
@@ -303,17 +305,17 @@ local credentials and environment variables or a managed secret store when deplo
 
 | Gateway | Dashboard URL |
 |---------|--------------|
-| Paystack | https://dashboard.paystack.com/#/settings/developers |
-| Flutterwave | https://developer.flutterwave.com |
-| Stripe | https://dashboard.stripe.com/apikeys |
-| Korapay | https://merchant.korapay.com/dashboard/settings/api-integration |
-| Monnify | https://app.monnify.com/developer/settings |
-| Squad | https://dashboard.squadco.com |
-| PeachPayments | https://dashboard.peachpayments.com |
+| Paystack | [Dashboard](https://dashboard.paystack.com/#/settings/developers) |
+| Flutterwave | [Developer portal](https://developer.flutterwave.com) |
+| Stripe | [Dashboard](https://dashboard.stripe.com/apikeys) |
+| Korapay | [Merchant dashboard](https://merchant.korapay.com/dashboard/settings/api-integration) |
+| Monnify | [Developer settings](https://app.monnify.com/developer/settings) |
+| Squad | [Dashboard](https://dashboard.squadco.com) |
+| PeachPayments | [Dashboard](https://dashboard.peachpayments.com) |
 
 ---
 
-## 🌐 Webhook Setup (local dev)
+## Webhook Setup (local dev)
 
 Gateways cannot POST to `localhost`. Expose your local port with a tunnel:
 

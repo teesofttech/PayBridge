@@ -9,6 +9,7 @@ on:
       - mkdocs.yml
       - README.md
       - README.nuget.md
+      - PayBridge.SDK.Example/README.md
       - .github/workflows/docs-quality.yml
       - .markdownlint-cli2.jsonc
       - .lychee.toml
@@ -20,6 +21,7 @@ on:
       - mkdocs.yml
       - README.md
       - README.nuget.md
+      - PayBridge.SDK.Example/README.md
       - .github/workflows/docs-quality.yml
       - .markdownlint-cli2.jsonc
       - .lychee.toml
@@ -46,6 +48,7 @@ jobs:
             docs/**/*.md
             README.md
             README.nuget.md
+            PayBridge.SDK.Example/README.md
 
       - name: Check repository links
         uses: lycheeverse/lychee-action@v2
@@ -56,6 +59,7 @@ jobs:
             docs/**/*.md
             README.md
             README.nuget.md
+            PayBridge.SDK.Example/README.md
           fail: true
 
       # Provider websites can block automated requests or return transient errors.
@@ -70,6 +74,7 @@ jobs:
             docs/**/*.md
             README.md
             README.nuget.md
+            PayBridge.SDK.Example/README.md
           fail: true
 
       - name: Setup Python

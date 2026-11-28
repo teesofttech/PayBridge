@@ -17,9 +17,14 @@ For credential exposure response (rotation + history rewrite), follow:
 
 - [Credential rotation and history purge](./credential-rotation-and-history-purge.md)
 
-## July 2026 remediation
+## Historical v1.2.0 remediation
 
-The .NET 8 dependency graph previously resolved vulnerable transitive versions
+The following July 2026 remediation applies to the .NET 8 dependency graph in
+PayBridge v1.2.0. It is historical context and does not describe the v2
+dependency graph, which targets .NET 10 and EF Core 10. Check the SDK project
+file and the current dependency-security workflow for the versions used by v2.
+
+The v1.2.0 dependency graph previously resolved vulnerable transitive versions
 of `System.Text.Json` and `SQLitePCLRaw.lib.e_sqlite3`.
 
 - Entity Framework Core packages were updated from 8.0.15 to the 8.0.29
