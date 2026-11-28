@@ -272,7 +272,7 @@ For a **partial refund** (₦2,500 of a ₦5,000 charge):
 }
 ```
 
-Gateways with refund support: **Paystack ✓ | Flutterwave ✓ | Stripe ✓ | Korapay ✓ | PeachPayments ✓**
+See the [gateway capability matrix](https://teesofttech.github.io/PayBridge/gateway-capability-matrix/) for the current refund adapter list and sandbox evidence. Provider-side permissions and final refund status can vary.
 
 ---
 
