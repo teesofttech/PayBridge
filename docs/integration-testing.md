@@ -36,3 +36,31 @@ PEACH_ENTITY_ID="<sandbox-entity>" \
 PEACH_ACCESS_TOKEN="<sandbox-token>" \
 python3 scripts/integration_test_gate.py plan --gateway peachpayments
 ```
+
+## Database provider integration
+
+The **Database Integration** workflow runs the repository tests in disposable
+SQL Server 2022, PostgreSQL 17 and MySQL 8.4 containers. These tests use real
+connections and cover transaction writes and updates, money and timestamps,
+duplicate idempotency keys, and concurrent refund reservations.
+
+| Provider | Repository registration | Schema exercised in CI |
+| --- | --- | --- |
+| SQL Server | `SqlServer` or `MSSQL` | Fresh migration, v1.2.0 upgrade and rollback |
+| PostgreSQL | `Npgsql`, `PostgreSQL` or `Postgres` | Fresh EF Core model |
+| MySQL 8.0 or later | `MySql` | Fresh EF Core model |
+| SQLite | Design-time factory and unit tests | In-memory EF Core model |
+
+The repository migration history targets SQL Server. A passing PostgreSQL or
+MySQL job confirms the repository works against a fresh schema. Upgrading an
+existing PostgreSQL or MySQL database requires a provider-specific migration
+plan. See [Upgrade to v2](upgrade-to-v2.md) for backup and rollback guidance.
+
+To reproduce a job locally, set `PAYBRIDGE_TEST_DATABASE_PROVIDER` and
+`PAYBRIDGE_TEST_DATABASE_CONNECTION` to a disposable instance. Use `master`
+as the SQL Server connection's initial catalog so the tests can create their
+own databases. Use an empty database for PostgreSQL or MySQL.
+
+```bash
+dotnet test PayBridge.SDK.Test/PayBridge.SDK.Test.csproj --filter Category=DatabaseIntegration
+```
