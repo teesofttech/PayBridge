@@ -21,8 +21,16 @@ public class PayBridgeDbContextFactory : IDesignTimeDbContextFactory<PayBridgeDb
             optionsBuilder.UseSqlServer(connectionString, b => b.MigrationsAssembly("PayBridge.SDK"));
         else if (providerConfigured == "PostgreSQL")
             optionsBuilder.UseNpgsql(connectionString, b => b.MigrationsAssembly("PayBridge.SDK"));
-        else if (providerConfigured == "MySQL")
-            optionsBuilder.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString), b => b.MigrationsAssembly("PayBridge.SDK"));
+        else if (providerConfigured.Equals("MySQL", StringComparison.OrdinalIgnoreCase))
+        {
+            if (string.IsNullOrWhiteSpace(connectionString))
+            {
+                throw new InvalidOperationException(
+                    "ConnectionStrings:PayBridgeDbContext is required for MySQL.");
+            }
+
+            optionsBuilder.UseMySQL(connectionString, b => b.MigrationsAssembly("PayBridge.SDK"));
+        }
         else if (providerConfigured == "SQLite")
             optionsBuilder.UseSqlite(connectionString, b => b.MigrationsAssembly("PayBridge.SDK"));
         else

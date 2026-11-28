@@ -50,6 +50,7 @@ nav:
   - Home: index.md
   - Quick Start:
       - Overview: quickstart.md
+      - Upgrade to v2: upgrade-to-v2.md
       - Automatic Routing: automatic-gateway-routing.md
       - Payment Idempotency: payment-idempotency.md
       - API Cookbook: api-cookbook.md

@@ -56,9 +56,15 @@ public static class IServiceCollectionExtensions
         }
         else if (providerConfigured == "MySql")
         {
+            if (string.IsNullOrWhiteSpace(connectionString))
+            {
+                throw new PaymentConfigurationException(
+                    "ConnectionStrings:PayBridgeDbContext is required for MySQL.");
+            }
+
             services.AddDbContext<PayBridgeDbContext>(options =>
             {
-                options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString),
+                options.UseMySQL(connectionString,
                 opt =>
                 opt.EnableRetryOnFailure(
                    RetryCount,

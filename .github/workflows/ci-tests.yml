@@ -12,7 +12,7 @@ on:
 
 jobs:
   unit-tests:
-    name: Unit Tests (.NET 8)
+    name: Unit Tests (.NET 10)
     runs-on: ubuntu-latest
 
     permissions:
@@ -27,10 +27,10 @@ jobs:
       - name: Test integration workflow gate
         run: python3 -m unittest scripts/tests/test_integration_test_gate.py
 
-      - name: Setup .NET 8
+      - name: Setup .NET 10
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '10.0.x'
 
       - name: Restore dependencies
         run: dotnet restore PayBridge.SDK.sln
@@ -61,6 +61,7 @@ jobs:
         with:
           name: coverage-report
           path: ./TestResults/**/coverage.cobertura.xml
+          if-no-files-found: error
 
       - name: Publish test results (PR comment)
         uses: dorny/test-reporter@v2

@@ -12,7 +12,7 @@
 
 ## What is PayBridge?
 
-PayBridge.SDK is an open-source .NET 8 library that provides a **single, unified interface** to 15 payment gateways across Nigeria, Africa, and globally. Stop writing gateway-specific code — define your payment logic once and switch providers with a single configuration change.
+PayBridge.SDK is an open-source .NET 10 library that provides a **single, unified interface** to 15 payment gateways across Nigeria, Africa, and globally. Stop writing gateway-specific code — define your payment logic once and switch providers with a single configuration change.
 
 ---
 
@@ -43,7 +43,7 @@ PayBridge.SDK is an open-source .NET 8 library that provides a **single, unified
 - ✅ **Unified API** — one interface across supported gateways for create, verify, and refund operations
 - ✅ **Smart Routing** — `Automatic` mode picks the best gateway based on currency
 - ✅ **Transaction Logging** — built-in persistence for auditing and reporting
-- ✅ **Multi-database Support** — SQL Server, PostgreSQL, MySQL, SQLite
+- ✅ **Multi-database Support** — SQL Server, PostgreSQL, MySQL
 - ✅ **Clean Architecture** — repository pattern, DI-friendly, extensible
 - ✅ **Refund APIs** — refund adapters are implemented across gateways; provider-side status and merchant entitlements determine runtime availability
 - ✅ **Sandbox / Production** — per-gateway environment toggle
@@ -334,7 +334,7 @@ if (refund.Success)
 
 ## Database Providers
 
-PayBridge supports **SQL Server**, **PostgreSQL**, **MySQL**, and **SQLite** via Entity Framework Core.
+PayBridge supports **SQL Server**, **PostgreSQL**, and **MySQL 8.0+** via Entity Framework Core. SQLite is used for persistence tests and is available in the design-time factory.
 
 ```csharp
 // SQL Server
@@ -353,7 +353,7 @@ Accepted `DatabaseProvider` values in `appsettings.json`:
 | --- | --- |
 | `MSSQL` / `SqlServer` | SQL Server |
 | `Npgsql` / `PostgreSQL` / `Postgres` | PostgreSQL |
-| `MySql` | MySQL |
+| `MySql` | MySQL 8.0+ |
 
 ---
 
@@ -448,8 +448,8 @@ Accepted `DatabaseProvider` values in `appsettings.json`:
 
 ## Requirements
 
-- .NET 8.0+
-- EF Core-supported database (SQL Server, PostgreSQL, MySQL, SQLite)
+- .NET 10+
+- EF Core-supported database (SQL Server, PostgreSQL, MySQL)
 
 ---
 
