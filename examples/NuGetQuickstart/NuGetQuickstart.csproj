@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <PayBridgePackageVersion Condition="'$(PayBridgePackageVersion)' == ''">2.0.0</PayBridgePackageVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="PayBridge.SDK" Version="[$(PayBridgePackageVersion)]" />
+  </ItemGroup>
+</Project>

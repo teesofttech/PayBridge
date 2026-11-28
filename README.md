@@ -1,7 +1,7 @@
 # PayBridge.SDK
 
 <p align="center">
-  <strong>Seamlessly integrate multiple payment gateways into your ASP.NET Core applications.</strong>
+  <strong>Add Paystack, Flutterwave and other payment gateways to ASP.NET Core through one checkout interface.</strong>
 </p>
 
 <p align="center">
@@ -51,57 +51,16 @@ Use it as the canonical operational guide for setup, security hardening, routing
 
 ## 🧰 Getting Started
 
-### ✅ Prerequisites
+Use the [NuGet Quick Start](https://teesofttech.github.io/PayBridge/quickstart/)
+to create and verify a mock payment in a small ASP.NET Core app. It runs
+locally without provider credentials or an external database.
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
-- SQL Server or another supported database
-
-### 📦 Installation
-
-```bash
-git clone https://github.com/teesofttech/PayBridge.git
-cd PayBridge
-```
-
-### ⚙️ Configure the Database
-
-Keep connection strings out of tracked configuration. For local development,
-store one with .NET user-secrets:
-
-```bash
-dotnet user-secrets set "ConnectionStrings:PayBridgeDbContext" \
-  "<your-local-connection-string>" \
-  --project PayBridge.SDK.Example/PayBridge.SDK.Example.csproj
-```
-
-### ⚙️ Configure Payment Gateways
-
-Korapay website: <https://www.korahq.com/>
-
-```bash
-dotnet user-secrets set "PaymentGatewayConfig:EnabledGateways:0" "Korapay" \
-  --project PayBridge.SDK.Example/PayBridge.SDK.Example.csproj
-dotnet user-secrets set "PaymentGatewayConfig:Korapay:PublicKey" "<sandbox-public-key>" \
-  --project PayBridge.SDK.Example/PayBridge.SDK.Example.csproj
-dotnet user-secrets set "PaymentGatewayConfig:Korapay:SecretKey" "<sandbox-secret-key>" \
-  --project PayBridge.SDK.Example/PayBridge.SDK.Example.csproj
-```
-
-Use environment variables or a managed secret store in deployed environments.
-Never commit sandbox or live credentials to `appsettings*.json`.
-
-### 📚 Apply Migrations
-
-```bash
-dotnet ef database update
-```
-
-### ▶️ Build and Run
-
-```bash
-dotnet build
-dotnet run
-```
+- [NuGet](https://www.nuget.org/packages/PayBridge.SDK) lists the published versions.
+  v2 targets .NET 10. The v1.2.0 package targets .NET 8.
+- [Gateway capability matrix](https://teesofttech.github.io/PayBridge/gateway-capability-matrix/)
+  shows available operations and sandbox test evidence.
+- [Example API](PayBridge.SDK.Example/README.md) shows how to configure real
+  sandbox credentials and persistence.
 
 ---
 

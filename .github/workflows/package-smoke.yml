@@ -1,0 +1,30 @@
+name: NuGet Package Smoke Test
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Pack SDK
+        run: dotnet pack PayBridge.SDK/PayBridge.SDK.csproj --configuration Release --output ./nupkg
+
+      - name: Verify SDK in a clean app
+        run: ./scripts/smoke-test-package.sh ./nupkg
