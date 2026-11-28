@@ -6,18 +6,22 @@
     <Nullable>enable</Nullable>
 	<PackageId>PayBridge.SDK</PackageId>
     <PackageReadmeFile>README.nuget.md</PackageReadmeFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
 	<Version>2.0.0</Version>
 	<AssemblyVersion>2.0.0</AssemblyVersion>
 	<FileVersion>2.0.0</FileVersion>
 	<Authors>Babatunde Esanju</Authors>
 	<Company>Teesoftech</Company>
-  <PackageDescription>Seamlessly integrate multiple payment gateways into your ASP.NET Core applications with secure webhook verification, deterministic routing, and built-in persistence support.</PackageDescription>
+  <PackageDescription>Add Paystack, Flutterwave and other payment gateways to ASP.NET Core through one checkout interface. Create and verify payments with shared routing and persistence.</PackageDescription>
 	<Description>Seamlessly integrate multiple payment gateways into your ASP.NET Core applications.</Description>
 	<PackageTags>payments; aspnetcore; fintech; sdk; paybridge; nigeria; africa; flutterwave; paystack; stripe; monnify; opay; remita; interswitch; korapay; pawapay; dpo; peachpayments; southafrica</PackageTags>
 	<RepositoryUrl>https://github.com/teesofttech/PayBridge</RepositoryUrl>
 	<RepositoryType>git</RepositoryType>
 	<PackageLicenseExpression>MIT</PackageLicenseExpression>
-	<PackageProjectUrl>https://github.com/teesofttech/PayBridge</PackageProjectUrl>
+	<PackageProjectUrl>https://teesofttech.github.io/PayBridge/</PackageProjectUrl>
 	<PackageReleaseNotes>
 ## v2.0.0 - .NET 10 and EF Core 10
 

@@ -3,7 +3,7 @@ name: Publish to NuGet
 on:
   push:
     tags:
-      - 'v*.*.*'   # Triggers on version tags like v1.1.0, v1.2.0, etc.
+      - 'v*.*.*'
 
 jobs:
   publish:
@@ -17,6 +17,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Setup .NET 10
         uses: actions/setup-dotnet@v6
@@ -25,19 +27,27 @@ jobs:
 
       - name: Extract version from tag
         id: version
-        run: echo "version=${GITHUB_REF#refs/tags/v}" >> $GITHUB_OUTPUT
-
-      - name: Restore dependencies
-        run: dotnet restore PayBridge.SDK/PayBridge.SDK.csproj
-
-      - name: Build (Release)
-        run: dotnet build PayBridge.SDK/PayBridge.SDK.csproj --configuration Release --no-restore -p:Version=${{ steps.version.outputs.version }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Expected a stable release tag such as v2.0.0."
+            exit 1
+          fi
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
 
       - name: Pack NuGet package
-        run: dotnet pack PayBridge.SDK/PayBridge.SDK.csproj --configuration Release --no-build --output ./nupkg -p:Version=${{ steps.version.outputs.version }}
+        env:
+          PACKAGE_VERSION: ${{ steps.version.outputs.version }}
+        run: dotnet pack PayBridge.SDK/PayBridge.SDK.csproj --configuration Release --output ./nupkg -p:Version="$PACKAGE_VERSION"
 
-      - name: Push to NuGet.org
-        run: dotnet nuget push ./nupkg/*.nupkg --api-key ${{ secrets.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
+      - name: Verify the package before publishing
+        run: ./scripts/smoke-test-package.sh ./nupkg
+
+      - name: Push the verified package to NuGet.org
+        env:
+          PACKAGE_VERSION: ${{ steps.version.outputs.version }}
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: dotnet nuget push "./nupkg/PayBridge.SDK.$PACKAGE_VERSION.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
 
       - name: Create & publish GitHub Release
         uses: softprops/action-gh-release@v3
@@ -47,6 +57,6 @@ jobs:
           draft: false
           prerelease: false
           make_latest: true
-          files: ./nupkg/*.nupkg
-
-
+          files: |
+            ./nupkg/*.nupkg
+            ./nupkg/*.snupkg
