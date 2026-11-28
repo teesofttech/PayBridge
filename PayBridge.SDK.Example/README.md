@@ -278,7 +278,7 @@ See the [gateway capability matrix](https://teesofttech.github.io/PayBridge/gate
 
 ---
 
-## ⚙️ Configuration Reference
+## Configuration Reference
 
 Gateway configuration is bound under `PaymentGatewayConfig`. Tracked
 `appsettings*.json` files contain only placeholders; use .NET user-secrets for
@@ -315,7 +315,7 @@ local credentials and environment variables or a managed secret store when deplo
 
 ---
 
-## 🌐 Webhook Setup (local dev)
+## Webhook Setup (local dev)
 
 Gateways cannot POST to `localhost`. Expose your local port with a tunnel:
 
