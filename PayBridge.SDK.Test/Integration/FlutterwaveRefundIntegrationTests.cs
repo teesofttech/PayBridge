@@ -29,15 +29,28 @@ public class FlutterwaveRefundIntegrationTests : IntegrationTestBase
             return;
         }
 
+        var secretKey = GetRequiredEnv("FLUTTERWAVE_SECRET_KEY");
+        if (!secretKey.StartsWith("FLWSECK_TEST-", StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                "FLUTTERWAVE_SECRET_KEY must be a Flutterwave test-mode secret key.");
+        }
+
         _transactionReference = GetRequiredEnv("FLUTTERWAVE_REFUND_TRANSACTION_REFERENCE");
-        _amount = decimal.Parse(
-            GetRequiredEnv("FLUTTERWAVE_REFUND_AMOUNT"),
-            System.Globalization.CultureInfo.InvariantCulture);
+        if (!decimal.TryParse(
+                GetRequiredEnv("FLUTTERWAVE_REFUND_AMOUNT"),
+                System.Globalization.NumberStyles.AllowDecimalPoint,
+                System.Globalization.CultureInfo.InvariantCulture,
+                out _amount) || _amount <= 0)
+        {
+            throw new InvalidOperationException(
+                "FLUTTERWAVE_REFUND_AMOUNT must be a positive decimal.");
+        }
         var config = new PaymentGatewayConfig
         {
             FlutterwaveConfig = new FlutterwaveConfig
             {
-                SecretKey = GetRequiredEnv("FLUTTERWAVE_SECRET_KEY")
+                SecretKey = secretKey
             }
         };
         _gateway = new FlutterwaveGateway(
@@ -59,7 +72,7 @@ public class FlutterwaveRefundIntegrationTests : IntegrationTestBase
                 request.Reason = "requested_by_customer";
             }));
 
-        result.Success.Should().BeTrue(because: result.Message);
+        result.Success.Should().BeTrue("the sandbox should accept the refund");
         result.RefundReference.Should().NotBeNullOrWhiteSpace();
         result.Amount.Should().Be(_amount);
     }

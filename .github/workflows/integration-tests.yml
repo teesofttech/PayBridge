@@ -5,12 +5,13 @@ on:
   workflow_dispatch:
     inputs:
       gateway:
-        description: 'Sandbox provider test suite to run'
+        description: 'Sandbox suite to run. Flutterwave consumes a dedicated test refund.'
         required: true
         type: choice
         options:
           - all
           - peachpayments
+          - flutterwave
         default: 'all'
 
   # Run weekly on master; increase frequency once sandbox credentials are stable
@@ -21,6 +22,9 @@ jobs:
   integration-tests:
     name: Integration Tests (.NET 10)
     runs-on: ubuntu-latest
+    concurrency:
+      group: sandbox-integration-${{ inputs.gateway || 'all' }}
+      cancel-in-progress: false
     environment: integration   # Create this environment in repo Settings > Environments
 
     permissions:
@@ -43,6 +47,9 @@ jobs:
           SELECTED_GATEWAY: ${{ inputs.gateway || 'all' }}
           PEACH_ENTITY_ID: ${{ secrets.PEACH_ENTITY_ID }}
           PEACH_ACCESS_TOKEN: ${{ secrets.PEACH_ACCESS_TOKEN }}
+          FLUTTERWAVE_SECRET_KEY: ${{ inputs.gateway == 'flutterwave' && secrets.FLUTTERWAVE_SECRET_KEY || '' }}
+          FLUTTERWAVE_REFUND_TRANSACTION_REFERENCE: ${{ inputs.gateway == 'flutterwave' && secrets.FLUTTERWAVE_REFUND_TRANSACTION_REFERENCE || '' }}
+          FLUTTERWAVE_REFUND_AMOUNT: ${{ inputs.gateway == 'flutterwave' && secrets.FLUTTERWAVE_REFUND_AMOUNT || '' }}
         run: |
           python3 scripts/integration_test_gate.py plan \
             --gateway "$SELECTED_GATEWAY" \
@@ -60,6 +67,9 @@ jobs:
         env:
           PEACH_ENTITY_ID: ${{ secrets.PEACH_ENTITY_ID }}
           PEACH_ACCESS_TOKEN: ${{ secrets.PEACH_ACCESS_TOKEN }}
+          FLUTTERWAVE_SECRET_KEY: ${{ inputs.gateway == 'flutterwave' && secrets.FLUTTERWAVE_SECRET_KEY || '' }}
+          FLUTTERWAVE_REFUND_TRANSACTION_REFERENCE: ${{ inputs.gateway == 'flutterwave' && secrets.FLUTTERWAVE_REFUND_TRANSACTION_REFERENCE || '' }}
+          FLUTTERWAVE_REFUND_AMOUNT: ${{ inputs.gateway == 'flutterwave' && secrets.FLUTTERWAVE_REFUND_AMOUNT || '' }}
         run: |
           dotnet test PayBridge.SDK.Test/PayBridge.SDK.Test.csproj \
             --configuration Release \
