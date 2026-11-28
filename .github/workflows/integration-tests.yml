@@ -19,7 +19,7 @@ on:
 
 jobs:
   integration-tests:
-    name: Integration Tests (.NET 8)
+    name: Integration Tests (.NET 10)
     runs-on: ubuntu-latest
     environment: integration   # Create this environment in repo Settings > Environments
 
@@ -32,10 +32,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Setup .NET 8
+      - name: Setup .NET 10
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '10.0.x'
 
       - name: Validate provider selection and secrets
         id: preflight

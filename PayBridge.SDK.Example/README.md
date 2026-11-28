@@ -28,7 +28,7 @@
 
 | Requirement | Version |
 |---|---|
-| .NET SDK | 8.0+ |
+| .NET SDK | 10.0+ |
 | A sandbox API key | At least one gateway (see links below) |
 | Database (optional) | SQL Server / PostgreSQL / MySQL |
 

@@ -4,6 +4,9 @@ This guide takes you from a clean repository checkout to a secure first payment 
 
 ## 1. Install and Restore
 
+Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
+For an existing installation, see [Upgrade to v2](upgrade-to-v2.md).
+
 ```bash
 dotnet restore PayBridge.SDK.sln
 dotnet build PayBridge.SDK.sln
@@ -17,7 +20,7 @@ Supported provider values:
 
 - SqlServer (or MSSQL)
 - Npgsql (or PostgreSQL/Postgres)
-- MySql
+- MySql (MySQL 8.0 or later)
 
 ## 3. Configure Gateway Credentials
 

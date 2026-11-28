@@ -22,11 +22,11 @@ For credential exposure response (rotation + history rewrite), follow:
 The .NET 8 dependency graph previously resolved vulnerable transitive versions
 of `System.Text.Json` and `SQLitePCLRaw.lib.e_sqlite3`.
 
-- Entity Framework Core packages were updated from 8.0.15 to the current 8.0.29
+- Entity Framework Core packages were updated from 8.0.15 to the 8.0.29
   servicing release.
-- `System.Text.Json` is pinned to 8.0.6, after the patched 8.0.5 threshold for
+- `System.Text.Json` was pinned to 8.0.6, after the patched 8.0.5 threshold for
   the applicable denial-of-service advisories.
-- `SQLitePCLRaw.bundle_e_sqlite3` is pinned to 3.0.3 because EF Core 8.0.29 still
+- `SQLitePCLRaw.bundle_e_sqlite3` was pinned to 3.0.3 because EF Core 8.0.29 still
   declares bundle version 2.1.6. Bundle 3.0.3 uses SQLite 3.50.4.5, beyond the
   SQLite 3.50.2 remediation threshold.
 
