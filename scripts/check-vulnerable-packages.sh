@@ -4,9 +4,11 @@ set -euo pipefail
 
 solution_path="${1:-PayBridge.SDK.sln}"
 
+dotnet restore "$solution_path" -m:1
+
 set +e
 audit_output="$(
-    dotnet list "$solution_path" package --vulnerable --include-transitive 2>&1
+    dotnet package list --project "$solution_path" --no-restore --vulnerable --include-transitive 2>&1
 )"
 audit_exit_code=$?
 set -e
