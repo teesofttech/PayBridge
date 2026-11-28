@@ -17,7 +17,7 @@ mechanism and is not used by the secure endpoint.
 ## Implemented signature contracts
 
 | Provider | Header | Verification | Replay protection |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Paystack | `x-paystack-signature` | HMAC-SHA512 of raw body with API secret | Provider does not sign a timestamp; application idempotency is required |
 | Flutterwave | `flutterwave-signature` | Base64 HMAC-SHA256 of raw body with dashboard webhook secret | Provider event ID plus application idempotency |
 | Stripe | `Stripe-Signature` | HMAC-SHA256 of `timestamp.rawBody` with endpoint secret | Signed timestamp, five-minute default tolerance |

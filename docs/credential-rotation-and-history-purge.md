@@ -48,9 +48,9 @@ git push --force-with-lease --tags
 1. Re-clone repository in a fresh directory.
 2. Run secret scanning:
 
-```bash
-gitleaks dir . --redact --no-banner
-```
+   ```bash
+   gitleaks dir . --redact --no-banner
+   ```
 
 3. Verify GitHub secret scanning and Dependabot alerts are clear.
 4. Confirm applications can authenticate with rotated credentials.

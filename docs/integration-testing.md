@@ -7,7 +7,7 @@ or a result containing only skipped tests fail the job.
 ## Currently implemented provider suite
 
 | Provider input | Test class | Required `integration` environment secrets |
-|---|---|---|
+| --- | --- | --- |
 | `peachpayments` | `PeachPaymentsIntegrationTests` | `PEACH_ENTITY_ID`, `PEACH_ACCESS_TOKEN` |
 
 Add both secrets under **Settings → Environments → integration → Environment

@@ -34,7 +34,7 @@
 
 The redesigned docs site is published on GitHub Pages:
 
-- https://teesofttech.github.io/PayBridge/
+- <https://teesofttech.github.io/PayBridge/>
 
 Use it as the canonical operational guide for setup, security hardening, routing, idempotency, and integration testing.
 
@@ -76,7 +76,7 @@ dotnet user-secrets set "ConnectionStrings:PayBridgeDbContext" \
 
 ### ⚙️ Configure Payment Gateways
 
-Korapay website: https://www.korahq.com/
+Korapay website: <https://www.korahq.com/>
 
 ```bash
 dotnet user-secrets set "PaymentGatewayConfig:EnabledGateways:0" "Korapay" \
@@ -266,22 +266,22 @@ We welcome your ideas, improvements, and fixes!
 1. **Fork** the repo → [PayBridge on GitHub](https://github.com/teesofttech/PayBridge)
 2. **Clone** your fork:
 
-```bash
-git clone https://github.com/teesofttech/PayBridge.git
-```
+   ```bash
+   git clone https://github.com/teesofttech/PayBridge.git
+   ```
 
 3. **Create a feature branch**:
 
-```bash
-git checkout -b feature/your-feature-name
-```
+   ```bash
+   git checkout -b feature/your-feature-name
+   ```
 
 4. **Implement**, **Commit**, and **Push**:
 
-```bash
-git commit -m "feat: add new feature"
-git push origin feature/your-feature-name
-```
+   ```bash
+   git commit -m "feat: add new feature"
+   git push origin feature/your-feature-name
+   ```
 
 5. **Create a Pull Request** and describe your changes.
 
