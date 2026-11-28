@@ -1,0 +1,108 @@
+name: Database Integration
+
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - 'PayBridge.SDK/**'
+      - 'PayBridge.SDK.Test/**'
+      - 'PayBridge.SDK.Example/**'
+      - 'PayBridge.SDK.sln'
+      - '.github/workflows/database-integration-tests.yml'
+  push:
+    branches: [master]
+    paths:
+      - 'PayBridge.SDK/**'
+      - 'PayBridge.SDK.Test/**'
+      - 'PayBridge.SDK.Example/**'
+      - 'PayBridge.SDK.sln'
+      - '.github/workflows/database-integration-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  database:
+    name: Repository integration (${{ matrix.provider }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - provider: SqlServer
+            expected_passes: 2
+          - provider: PostgreSQL
+            expected_passes: 1
+          - provider: MySql
+            expected_passes: 1
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Start a disposable database
+        env:
+          PROVIDER: ${{ matrix.provider }}
+        run: |
+          password="Aa1!$(openssl rand -hex 16)"
+          echo "::add-mask::$password"
+
+          case "$PROVIDER" in
+            SqlServer)
+              docker run -d --name paybridge-database -p 127.0.0.1:1433:1433 \
+                -e ACCEPT_EULA=Y -e "MSSQL_SA_PASSWORD=$password" \
+                mcr.microsoft.com/mssql/server:2022-latest
+              connection="Server=127.0.0.1,1433;Database=master;User ID=sa;Password=$password;Encrypt=True;TrustServerCertificate=True;Connect Timeout=3"
+              ;;
+            PostgreSQL)
+              docker run -d --name paybridge-database -p 127.0.0.1:5432:5432 \
+                -e POSTGRES_DB=paybridge_test -e "POSTGRES_PASSWORD=$password" postgres:17
+              connection="Host=127.0.0.1;Database=paybridge_test;Username=postgres;Password=$password;Timeout=3"
+              ;;
+            MySql)
+              docker run -d --name paybridge-database -p 127.0.0.1:3306:3306 \
+                -e MYSQL_DATABASE=paybridge_test -e MYSQL_RANDOM_ROOT_PASSWORD=yes \
+                -e MYSQL_USER=paybridge -e "MYSQL_PASSWORD=$password" mysql:8.4
+              connection="Server=127.0.0.1;Database=paybridge_test;User ID=paybridge;Password=$password;Connection Timeout=3"
+              ;;
+          esac
+
+          echo "::add-mask::$connection"
+          printf 'PAYBRIDGE_TEST_DATABASE_PROVIDER=%s\nPAYBRIDGE_TEST_DATABASE_CONNECTION=%s\n' \
+            "$PROVIDER" "$connection" >> "$GITHUB_ENV"
+
+      - name: Run repository integration tests
+        run: |
+          dotnet test PayBridge.SDK.Test/PayBridge.SDK.Test.csproj \
+            --configuration Release --filter Category=DatabaseIntegration \
+            --logger 'trx;LogFileName=database.trx' --results-directory TestResults
+
+      - name: Require the selected provider tests to pass
+        env:
+          EXPECTED_PASSES: ${{ matrix.expected_passes }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from scripts.integration_test_gate import read_trx, validate_summaries
+
+          result = read_trx(Path("TestResults/database.trx"), os.environ["PAYBRIDGE_TEST_DATABASE_PROVIDER"])
+          validate_summaries([result])
+          if result.passed != int(os.environ["EXPECTED_PASSES"]):
+              raise SystemExit(f"{result.provider}: unexpected passed count {result.passed}")
+          print(f"{result.provider}: {result.passed} passed, {result.skipped} skipped")
+          PY
+
+      - name: Upload database test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: database-results-${{ matrix.provider }}
+          path: TestResults/database.trx
