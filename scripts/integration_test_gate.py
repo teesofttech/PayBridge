@@ -32,6 +32,12 @@ PROVIDERS = {
         required_secrets=("PEACH_ENTITY_ID", "PEACH_ACCESS_TOKEN"),
         test_filter="FullyQualifiedName~PayBridge.SDK.Test.Integration.PeachPayments",
     ),
+    "paystack": Provider(
+        name="paystack",
+        required_secrets=("PAYSTACK_SECRET_KEY", "PAYSTACK_SUCCESSFUL_TRANSACTION_REFERENCE"),
+        test_filter="FullyQualifiedName~PayBridge.SDK.Test.Integration.PaystackIntegrationTests",
+        manual_only=True,
+    ),
     "flutterwave": Provider(
         name="flutterwave",
         required_secrets=(
@@ -69,6 +75,8 @@ def create_plan(gateway: str, environment: Mapping[str, str]) -> list[Provider]:
         else:
             if provider.name == "flutterwave":
                 validate_flutterwave_settings(environment)
+            if provider.name == "paystack" and not environment["PAYSTACK_SECRET_KEY"].startswith("sk_test_"):
+                raise ValueError("PAYSTACK_SECRET_KEY must be a Paystack test secret key")
             configured.append(provider)
 
     if selected != "all" and missing_by_provider:

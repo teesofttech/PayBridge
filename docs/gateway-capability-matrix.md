@@ -28,6 +28,10 @@ available on your merchant account with the provider.
 
 ## Test evidence
 
+- Paystack has mocked create, verify and refund tests, and opt-in sandbox
+  tests for checkout and verification. See the
+  [Paystack sandbox walkthrough](paystack-sandbox.md) for setup.
+
 - PeachPayments has mocked create, verify and refund tests, plus an opt-in
   sandbox suite.
 - Flutterwave has mocked refund tests and an

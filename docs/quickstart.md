@@ -47,6 +47,8 @@ and the data is cleared when the process stops.
 
 ## 3. Take the next step
 
+- Follow the [Paystack sandbox walkthrough](paystack-sandbox.md) for hosted
+  checkout and server-side verification with a Paystack test account.
 - Use the [example API](https://github.com/teesofttech/PayBridge/tree/master/PayBridge.SDK.Example)
   for real sandbox gateway configuration and database setup. Keep provider
   credentials in local user secrets or a server-side secret store.
