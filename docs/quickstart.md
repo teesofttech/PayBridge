@@ -8,22 +8,18 @@ credentials.
 
 | Package line | Minimum framework | Where to start |
 | --- | --- | --- |
-| v2 | .NET 10 | This guide and the package-only sample below |
+| [v2.0.0](https://www.nuget.org/packages/PayBridge.SDK/2.0.0) | .NET 10 | This guide and the package-only sample below |
 | v1.2.0 | .NET 8 | [NuGet v1.2.0](https://www.nuget.org/packages/PayBridge.SDK/1.2.0) and the [v1.2.0 source and README](https://github.com/teesofttech/PayBridge/tree/v1.2.0) |
 
-Check [NuGet](https://www.nuget.org/packages/PayBridge.SDK) for published
-versions. If v2 is still awaiting publication, run the sample from a local
-package using the build instructions below. Existing users can read
-[Upgrade to v2](upgrade-to-v2.md).
+If you already use PayBridge, see [Upgrade to v2](upgrade-to-v2.md).
 
 ## 1. Run the package-only example
 
 Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
-Download the two files from the [NuGet Quick Start example](https://github.com/teesofttech/PayBridge/tree/master/examples/NuGetQuickstart)
-into the same folder. The project references the NuGet package, so you only
-need to build the example.
-
-With v2.0.0 available on NuGet, run this in that folder:
+Download [NuGetQuickstart.csproj](https://raw.githubusercontent.com/teesofttech/PayBridge/v2.0.0/examples/NuGetQuickstart/NuGetQuickstart.csproj)
+and [Program.cs](https://raw.githubusercontent.com/teesofttech/PayBridge/v2.0.0/examples/NuGetQuickstart/Program.cs)
+from the v2.0.0 release. Save both files in the same folder, then run the
+following command there. The project restores PayBridge.SDK 2.0.0 from NuGet.
 
 ```bash
 dotnet run --project NuGetQuickstart.csproj

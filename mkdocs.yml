@@ -1,5 +1,5 @@
 site_name: PayBridge Documentation
-site_description: Production-ready integration and operations guide for PayBridge.SDK
+site_description: Installation, payment integration and upgrade guides for PayBridge.SDK
 site_url: https://teesofttech.github.io/PayBridge/
 repo_url: https://github.com/teesofttech/PayBridge
 repo_name: teesofttech/PayBridge
@@ -49,7 +49,7 @@ extra_css:
 nav:
   - Home: index.md
   - Quick Start:
-      - Overview: quickstart.md
+      - First payment: quickstart.md
       - Upgrade to v2: upgrade-to-v2.md
       - Automatic Routing: automatic-gateway-routing.md
       - Payment Idempotency: payment-idempotency.md
