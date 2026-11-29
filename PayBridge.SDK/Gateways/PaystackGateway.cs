@@ -162,7 +162,6 @@ public class PaystackGateway : IPaymentGateway
                     "success" => PaymentStatus.Successful,
                     "failed" => PaymentStatus.Failed,
                     "abandoned" => PaymentStatus.Cancelled,
-                    "reversed" => PaymentStatus.Refunded,
                     _ => PaymentStatus.Pending
                 };
 

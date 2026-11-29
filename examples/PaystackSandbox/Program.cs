@@ -43,7 +43,15 @@ if (args[0] == "create")
         return 1;
     }
 
-    Console.WriteLine($"Checkout: {payment.CheckoutUrl}");
+    if (!Uri.TryCreate(payment.CheckoutUrl, UriKind.Absolute, out var checkout)
+        || checkout.Scheme != Uri.UriSchemeHttps || checkout.Host != "checkout.paystack.com"
+        || string.IsNullOrWhiteSpace(payment.TransactionReference))
+    {
+        Console.Error.WriteLine("Paystack did not return a hosted checkout URL and transaction reference.");
+        return 1;
+    }
+
+    Console.WriteLine($"Checkout: {checkout}");
     Console.WriteLine($"Transaction reference: {payment.TransactionReference}");
     return 0;
 }

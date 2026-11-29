@@ -89,7 +89,6 @@ public class PaystackGatewayTests
     [InlineData("failed", PaymentStatus.Failed)]
     [InlineData("abandoned", PaymentStatus.Cancelled)]
     [InlineData("pending", PaymentStatus.Pending)]
-    [InlineData("reversed", PaymentStatus.Refunded)]
     public async Task VerifyPaymentAsync_MapsStatusAndOptionalFields(string providerStatus, PaymentStatus expected)
     {
         var handler = new MockHttpMessageHandler().RespondWith(HttpStatusCode.OK, $$"""
