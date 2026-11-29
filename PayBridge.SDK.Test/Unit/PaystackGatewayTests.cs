@@ -57,10 +57,12 @@ public class PaystackGatewayTests
         Assert.Equal("ORD-001", metadata.RootElement.GetProperty("additional_info").GetProperty("order_id").GetString());
     }
 
-    [Fact]
-    public async Task CreatePaymentAsync_PreservesExplicitCallback()
+    [Theory]
+    [InlineData(HttpStatusCode.OK)]
+    [InlineData(HttpStatusCode.BadRequest)]
+    public async Task CreatePaymentAsync_PreservesExplicitCallback(HttpStatusCode statusCode)
     {
-        var handler = new MockHttpMessageHandler().RespondWith(HttpStatusCode.BadRequest,
+        var handler = new MockHttpMessageHandler().RespondWith(statusCode,
             """{"status":false,"message":"Checkout unavailable"}""");
 
         var result = await Gateway(handler).CreatePaymentAsync(PaymentRequestFactory.Build());
@@ -110,9 +112,28 @@ public class PaystackGatewayTests
     }
 
     [Fact]
-    public async Task VerifyPaymentAsync_ReturnsProviderRejection()
+    public async Task VerifyPaymentAsync_ReadsPaidTimestampFeesAndMetadata()
     {
-        var handler = new MockHttpMessageHandler().RespondWith(HttpStatusCode.NotFound,
+        var handler = new MockHttpMessageHandler().RespondWith(HttpStatusCode.OK, """
+            {"status":true,"data":{"status":"success","amount":250050,"currency":"NGN",
+            "channel":"card","gateway_response":"Approved","paid_at":"2026-01-01T12:34:00Z","fees":3000,
+            "metadata":{"additional_info":{"order_id":"ORD-001"}}}}
+            """);
+
+        var result = await Gateway(handler).VerifyPaymentAsync("sample-001");
+
+        Assert.Equal(new DateTime(2026, 1, 1, 12, 34, 0, DateTimeKind.Utc), result.PaymentDate);
+        Assert.Equal(DateTimeKind.Utc, result.PaymentDate.Kind);
+        Assert.Equal(30m, result.Fee);
+        Assert.Equal("ORD-001", result.Metadata["order_id"]);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.OK)]
+    [InlineData(HttpStatusCode.NotFound)]
+    public async Task VerifyPaymentAsync_ReturnsProviderRejection(HttpStatusCode statusCode)
+    {
+        var handler = new MockHttpMessageHandler().RespondWith(statusCode,
             """{"status":false,"message":"Transaction reference not found"}""");
 
         var result = await Gateway(handler).VerifyPaymentAsync("missing");
@@ -155,9 +176,25 @@ public class PaystackGatewayTests
     }
 
     [Fact]
-    public async Task RefundPaymentAsync_OmitsAmountForFullRefund()
+    public async Task RefundPaymentAsync_AcceptsStringIdAndMissingOptionalFields()
     {
-        var handler = new MockHttpMessageHandler().RespondWith(HttpStatusCode.BadRequest,
+        var handler = new MockHttpMessageHandler().RespondWith(HttpStatusCode.OK, """
+            {"status":true,"data":{"id":"refund-001","amount":1050}}
+            """);
+
+        var result = await Gateway(handler).RefundPaymentAsync(PaymentRequestFactory.BuildRefund());
+
+        Assert.True(result.Success);
+        Assert.Equal("refund-001", result.RefundReference);
+        Assert.Equal(PaymentStatus.Pending, result.Status);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.OK)]
+    [InlineData(HttpStatusCode.BadRequest)]
+    public async Task RefundPaymentAsync_OmitsAmountForFullRefund(HttpStatusCode statusCode)
+    {
+        var handler = new MockHttpMessageHandler().RespondWith(statusCode,
             """{"status":false,"message":"Refund unavailable"}""");
 
         var result = await Gateway(handler).RefundPaymentAsync(
