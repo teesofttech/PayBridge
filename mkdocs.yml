@@ -50,6 +50,7 @@ nav:
   - Home: index.md
   - Quick Start:
       - First payment: quickstart.md
+      - Paystack sandbox: paystack-sandbox.md
       - Upgrade to v2: upgrade-to-v2.md
       - Automatic Routing: automatic-gateway-routing.md
       - Payment Idempotency: payment-idempotency.md

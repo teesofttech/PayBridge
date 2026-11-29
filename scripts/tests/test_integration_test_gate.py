@@ -25,6 +25,7 @@ class IntegrationTestGateTests(unittest.TestCase):
 
         self.assertIn("type: choice", workflow)
         self.assertIn("- peachpayments", workflow)
+        self.assertIn("- paystack", workflow)
         self.assertIn("- flutterwave", workflow)
         self.assertNotIn("e.g. paystack, flutterwave", workflow)
 
@@ -35,7 +36,7 @@ class IntegrationTestGateTests(unittest.TestCase):
 
     def test_plan_rejects_unknown_provider(self):
         with self.assertRaisesRegex(ValueError, "Unsupported gateway"):
-            gate.create_plan("paystack", {})
+            gate.create_plan("unknown", {})
 
     def test_plan_rejects_selected_provider_with_missing_secrets(self):
         with self.assertRaisesRegex(ValueError, "PEACH_ACCESS_TOKEN"):
@@ -55,6 +56,24 @@ class IntegrationTestGateTests(unittest.TestCase):
             "FullyQualifiedName~PayBridge.SDK.Test.Integration.PeachPayments",
             plan[0].test_filter,
         )
+
+    def test_paystack_requires_a_completed_sandbox_reference(self):
+        with self.assertRaisesRegex(ValueError, "PAYSTACK_SUCCESSFUL_TRANSACTION_REFERENCE"):
+            gate.create_plan("paystack", {"PAYSTACK_SECRET_KEY": "sk_test_" + "fixture"})
+
+    def test_paystack_is_manual_and_rejects_live_credentials(self):
+        settings = {
+            "PAYSTACK_SECRET_KEY": "sk_test_" + "fixture",
+            "PAYSTACK_SUCCESSFUL_TRANSACTION_REFERENCE": "sandbox-fixture",
+            "PEACH_ENTITY_ID": "entity",
+            "PEACH_ACCESS_TOKEN": "token",
+        }
+        self.assertEqual(["peachpayments"], [provider.name for provider in gate.create_plan("all", settings)])
+        paystack, = gate.create_plan("paystack", settings)
+        self.assertTrue(paystack.test_filter.endswith(".PaystackIntegrationTests"))
+
+        with self.assertRaisesRegex(ValueError, "must be a Paystack test secret key"):
+            gate.create_plan("paystack", dict(settings, PAYSTACK_SECRET_KEY="live-key-fixture"))
 
     def test_flutterwave_is_excluded_from_default_plan(self):
         settings = dict(self._flutterwave_settings(), PEACH_ENTITY_ID="entity", PEACH_ACCESS_TOKEN="token")

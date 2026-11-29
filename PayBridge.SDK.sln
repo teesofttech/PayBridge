@@ -13,6 +13,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PayBridge.SDK", "PayBridge.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PayBridge.SDK.Example", "PayBridge.SDK.Example\PayBridge.SDK.Example.csproj", "{0E2EA0B5-49F1-444C-A833-A150AF4080FD}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "examples", "examples", "{B36A84DF-456D-A817-6EDD-3EC3E7F6E11F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PaystackSandbox", "examples\PaystackSandbox\PaystackSandbox.csproj", "{D692A6C4-F366-45C0-A1DE-48718FF81C86}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -71,6 +75,18 @@ Global
 		{0E2EA0B5-49F1-444C-A833-A150AF4080FD}.Release|x64.Build.0 = Release|Any CPU
 		{0E2EA0B5-49F1-444C-A833-A150AF4080FD}.Release|x86.ActiveCfg = Release|Any CPU
 		{0E2EA0B5-49F1-444C-A833-A150AF4080FD}.Release|x86.Build.0 = Release|Any CPU
+		{D692A6C4-F366-45C0-A1DE-48718FF81C86}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D692A6C4-F366-45C0-A1DE-48718FF81C86}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D692A6C4-F366-45C0-A1DE-48718FF81C86}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{D692A6C4-F366-45C0-A1DE-48718FF81C86}.Debug|x64.Build.0 = Debug|Any CPU
+		{D692A6C4-F366-45C0-A1DE-48718FF81C86}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{D692A6C4-F366-45C0-A1DE-48718FF81C86}.Debug|x86.Build.0 = Debug|Any CPU
+		{D692A6C4-F366-45C0-A1DE-48718FF81C86}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D692A6C4-F366-45C0-A1DE-48718FF81C86}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D692A6C4-F366-45C0-A1DE-48718FF81C86}.Release|x64.ActiveCfg = Release|Any CPU
+		{D692A6C4-F366-45C0-A1DE-48718FF81C86}.Release|x64.Build.0 = Release|Any CPU
+		{D692A6C4-F366-45C0-A1DE-48718FF81C86}.Release|x86.ActiveCfg = Release|Any CPU
+		{D692A6C4-F366-45C0-A1DE-48718FF81C86}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -79,6 +95,7 @@ Global
 		{DCBC918C-905A-4B87-A382-7188B2C8BCCD} = {93DC2AF4-55CF-403E-96B0-8B3B9D581508}
 		{60646006-90BC-4FB0-A6CE-DF7FE49A9690} = {93DC2AF4-55CF-403E-96B0-8B3B9D581508}
 		{BE984BAE-2D8C-48D2-A7BF-7391706D11CE} = {93DC2AF4-55CF-403E-96B0-8B3B9D581508}
+		{D692A6C4-F366-45C0-A1DE-48718FF81C86} = {B36A84DF-456D-A817-6EDD-3EC3E7F6E11F}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {F670CCA0-8700-48C0-A101-7BC449067E01}
