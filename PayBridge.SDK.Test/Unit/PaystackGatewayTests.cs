@@ -91,8 +91,8 @@ public class PaystackGatewayTests
     [InlineData("pending", PaymentStatus.Pending)]
     public async Task VerifyPaymentAsync_MapsStatusAndOptionalFields(string providerStatus, PaymentStatus expected)
     {
-        var handler = new MockHttpMessageHandler().RespondWith(HttpStatusCode.OK, $$"""
-            {"status":true,"data":{"status":"{{providerStatus}}","amount":250050,"currency":"NGN",
+        var handler = new MockHttpMessageHandler().RespondWith(HttpStatusCode.OK, $$$"""
+            {"status":true,"data":{"status":"{{{providerStatus}}}","amount":250050,"currency":"NGN",
             "channel":"card","gateway_response":"Approved","paid_at":null,"fees":null,"metadata":""}}
             """);
 
@@ -130,9 +130,9 @@ public class PaystackGatewayTests
     [InlineData("failed", PaymentStatus.Failed, false)]
     public async Task RefundPaymentAsync_MapsNumericIdAndProviderStatus(string providerStatus, PaymentStatus expected, bool success)
     {
-        var handler = new MockHttpMessageHandler().RespondWith(HttpStatusCode.OK, $$"""
+        var handler = new MockHttpMessageHandler().RespondWith(HttpStatusCode.OK, $$$"""
             {"status":true,"message":"Refund response","data":{"id":3018284,"amount":1050,
-            "status":"{{providerStatus}}","created_at":"2021-12-16T09:21:17.016Z"}}
+            "status":"{{{providerStatus}}}","created_at":"2021-12-16T09:21:17.016Z"}}
             """);
 
         var result = await Gateway(handler).RefundPaymentAsync(PaymentRequestFactory.BuildRefund(request =>
