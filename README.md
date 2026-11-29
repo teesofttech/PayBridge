@@ -1,58 +1,61 @@
 # PayBridge.SDK
 
-Add Paystack, Flutterwave and other payment gateways to ASP.NET Core through
-one checkout interface. Create and verify payments, then request refunds where
-the provider supports them.
+Accept payments in ASP.NET Core through a common interface for Paystack,
+Flutterwave, Stripe and other payment gateways. Create payments, verify their
+status and request refunds where the provider supports them.
 
-- [Documentation site](https://teesofttech.github.io/PayBridge/)
-- [NuGet package](https://www.nuget.org/packages/PayBridge.SDK)
-- [GitHub issues](https://github.com/teesofttech/PayBridge/issues)
-- [MIT licence](https://github.com/teesofttech/PayBridge/blob/master/LICENSE)
+[Documentation](https://teesofttech.github.io/PayBridge/) ·
+[NuGet](https://www.nuget.org/packages/PayBridge.SDK/2.0.0) ·
+[v2.0.0 release](https://github.com/teesofttech/PayBridge/releases/tag/v2.0.0)
 
-## Getting started
+## Install
 
-Start with the [NuGet Quick Start](https://teesofttech.github.io/PayBridge/quickstart/).
-It runs a small ASP.NET Core app that creates and verifies a mock payment
-without provider credentials or an external database.
+Run this from your ASP.NET Core project folder:
 
-PayBridge v2 targets .NET 10 and EF Core 10. The published v1.2.0 package
-targets .NET 8. Check NuGet for the versions currently available.
+```bash
+dotnet add package PayBridge.SDK --version 2.0.0
+```
 
-For a real sandbox integration, use the
-[example API](https://github.com/teesofttech/PayBridge/tree/master/PayBridge.SDK.Example)
-and keep provider credentials in user secrets or a managed secret store.
+v2.0.0 requires .NET 10 and uses EF Core 10 for persistence. If you still
+target .NET 8, use [PayBridge.SDK 1.2.0](https://www.nuget.org/packages/PayBridge.SDK/1.2.0).
+If you’re upgrading an existing integration, follow the
+[v2 upgrade guide](https://teesofttech.github.io/PayBridge/upgrade-to-v2/).
 
-## Features
+## Try your first payment
 
-- **Gateway adapters:** 15 providers share a common payment interface. See the
-  [capability matrix](https://teesofttech.github.io/PayBridge/gateway-capability-matrix/)
-  for supported operations, webhook signature handling and sandbox evidence.
-- **Payment lifecycle:** create and verify payments, with refund requests where
-  supported by the provider.
-- **Persistence:** the built-in repository supports SQL Server, PostgreSQL and
-  MySQL 8 or later. The shipped migration history targets SQL Server; review
-  provider-specific migration guidance before upgrading other databases.
-- **Security:** webhook signature verification is available for the providers
-  listed in the capability matrix. Follow the
-  [webhook security guide](https://teesofttech.github.io/PayBridge/webhook-security/)
-  before processing callbacks.
+The [Quick Start](https://teesofttech.github.io/PayBridge/quickstart/) shows how to
+run a small ASP.NET Core app that creates and verifies a mock payment. It uses
+in-memory SQLite and needs no provider credentials or external database.
 
-## Documentation
+For a real sandbox integration, follow the
+[example API](PayBridge.SDK.Example/README.md) to configure a gateway and store
+your credentials in user secrets or a managed secret store.
 
-- [Quick Start](https://teesofttech.github.io/PayBridge/quickstart/)
-- [API cookbook](https://teesofttech.github.io/PayBridge/api-cookbook/)
-- [Automatic gateway routing](https://teesofttech.github.io/PayBridge/automatic-gateway-routing/)
-- [Gateway capability matrix](https://teesofttech.github.io/PayBridge/gateway-capability-matrix/)
-- [Upgrade to v2](https://teesofttech.github.io/PayBridge/upgrade-to-v2/)
+## What you can build
+
+- **Payments and refunds.** Use the common payment interface across gateways.
+  Check the [gateway capability matrix](https://teesofttech.github.io/PayBridge/gateway-capability-matrix/)
+  for supported operations, sandbox evidence and webhook support.
+- **Gateway routing.** Use
+  [automatic routing](https://teesofttech.github.io/PayBridge/automatic-gateway-routing/)
+  to select an enabled gateway from your configuration.
+- **Payment storage.** The built-in repository supports SQL Server, PostgreSQL and
+  MySQL 8 or later. The bundled migrations target SQL Server. See the
+  [database integration guide](https://teesofttech.github.io/PayBridge/integration-testing/).
+- **Webhook handling.** Review
+  [webhook security](https://teesofttech.github.io/PayBridge/webhook-security/)
+  and [payment idempotency](https://teesofttech.github.io/PayBridge/payment-idempotency/)
+  before processing real payments.
+
+Find more integration examples in the
+[API cookbook](https://teesofttech.github.io/PayBridge/api-cookbook/).
 
 ## Contributing
 
-Issues and pull requests are welcome. See the
-[contributing guide](https://github.com/teesofttech/PayBridge/blob/master/CONTRIBUTING.md)
-for the project workflow, or open a
-[GitHub issue](https://github.com/teesofttech/PayBridge/issues) to report a
+See the [contributing guide](CONTRIBUTING.md) for the project workflow, or
+[open an issue](https://github.com/teesofttech/PayBridge/issues) to report a
 problem or suggest an improvement.
 
 ## Licence
 
-PayBridge is released under the [MIT licence](LICENSE).
+PayBridge is available under the [MIT licence](LICENSE).

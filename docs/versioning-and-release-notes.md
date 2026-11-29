@@ -46,6 +46,16 @@ Recommended expansion:
 
 ## Release Notes
 
+### v2.0.0
+
+- Targets .NET 10 and uses Entity Framework Core 10 for persistence.
+- Uses Oracle MySQL Connector/NET for MySQL 8.0 and later.
+- Includes a package-only Quick Start for creating and verifying a mock payment.
+
+See the [upgrade guide](upgrade-to-v2.md),
+[NuGet package](https://www.nuget.org/packages/PayBridge.SDK/2.0.0) and
+[GitHub release](https://github.com/teesofttech/PayBridge/releases/tag/v2.0.0).
+
 ### v1.2.x
 
 - PeachPayments gateway support and related operational/security hardening.

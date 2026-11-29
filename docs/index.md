@@ -1,63 +1,47 @@
-# PayBridge Documentation
+# PayBridge documentation
 
 <div class="hero" markdown="1">
-  <div class="hero__eyebrow">Production-grade Payment Orchestration for .NET</div>
-  <h1>Build once. Route safely. Operate confidently.</h1>
-  <p>
-    PayBridge gives your team one integration surface for multi-gateway payments,
-    verification, refunds, webhook security, and operational safeguards.
-  </p>
 
-[Start with Quick Start](quickstart.md){ .hero__cta }
+**PayBridge.SDK v2.0.0 · .NET 10 · EF Core 10**
+
+Create and verify payments from ASP.NET Core through a common interface for
+Paystack, Flutterwave, Stripe and other gateways.
+
+[Try your first payment](quickstart.md){ .hero__cta }
 
 </div>
 
-## What You Get
+## Install PayBridge.SDK
 
-- Unified gateway abstraction for payment creation, verification, and refund operations.
-- Secure webhook path with signature verification, replay protection, and fail-closed behavior.
-- Deterministic automatic routing with clear configuration validation at startup.
-- Testable architecture with unit and integration workflows aligned to release quality.
+Run this from your ASP.NET Core project folder:
 
-## Documentation Paths
+```bash
+dotnet add package PayBridge.SDK --version 2.0.0
+```
 
-### Start Here
+See the [NuGet package](https://www.nuget.org/packages/PayBridge.SDK/2.0.0) or
+[GitHub release](https://github.com/teesofttech/PayBridge/releases/tag/v2.0.0).
+For .NET 8, use [PayBridge.SDK 1.2.0](https://www.nuget.org/packages/PayBridge.SDK/1.2.0).
 
-- [Quick Start](quickstart.md): Configure, run, and process your first transaction flow.
-- [API Cookbook](api-cookbook.md): End-to-end integration patterns and production checklists.
-- [Automatic Routing](automatic-gateway-routing.md): Understand route selection and fallback behavior.
-- [Payment Idempotency](payment-idempotency.md): Prevent duplicate effects across retries.
+## Find the right guide
 
-### Security Hardening
+| What you want to do | Where to start |
+| --- | --- |
+| Create and verify a mock payment without gateway credentials | [Quick Start](quickstart.md) |
+| Upgrade an existing project to .NET 10 and EF Core 10 | [Upgrade to v2](upgrade-to-v2.md) |
+| Check which gateways support refunds, webhooks and other operations | [Gateway capability matrix](gateway-capability-matrix.md) |
+| Configure and call a real gateway in a sandbox | [API cookbook](api-cookbook.md) and [example API](https://github.com/teesofttech/PayBridge/tree/v2.0.0/PayBridge.SDK.Example) |
+| Choose a gateway automatically | [Automatic routing](automatic-gateway-routing.md) |
+| Verify callbacks and handle retries safely | [Webhook security](webhook-security.md), [replay protection](webhook-replay-protection.md) and [payment idempotency](payment-idempotency.md) |
+| Set up persistence or track refunds | [Integration testing and databases](integration-testing.md) and [refund persistence](refund-persistence.md) |
 
-- [Webhook Security](webhook-security.md): Signature validation contracts and provider-specific expectations.
-- [Webhook Replay Protection](webhook-replay-protection.md): Replay detection strategy and operations notes.
-- [Dependency Security](dependency-security.md): Vulnerability management and CI safeguards.
-- [Credential Rotation](credential-rotation-and-history-purge.md): Incident response and secret hygiene.
+## Before going live
 
-### Reliability and Operations
+1. Check which operations and signature checks your gateway supports.
+2. Verify payment creation, status checks, callbacks and any refund flows you
+   intend to use in a provider sandbox.
+3. Store credentials in a server-side secret store and configure webhook
+   signature verification, replay protection and payment idempotency.
+4. Review migration coverage for your chosen database.
 
-- [Integration Testing](integration-testing.md): Sandbox preflight gates and run interpretation.
-- [Refund Persistence](refund-persistence.md): Durable refund lifecycle handling.
-- [Flutterwave Refunds](flutterwave-refunds.md): Known behavior and current implementation notes.
-
-### Reference and Release
-
-- [Gateway Capability Matrix](gateway-capability-matrix.md): Provider support for create/verify/refund/webhooks/auth/currencies.
-- [Versioning Strategy & Release Notes](versioning-and-release-notes.md): SemVer policy, release gates, and versioned docs approach.
-
-## Recommended Reading Order
-
-1. Quick Start
-2. Automatic Routing
-3. Webhook Security
-4. Integration Testing
-5. Idempotency and Refund Persistence
-
-## Release Readiness Checklist
-
-- Gateway credentials configured through secure runtime providers.
-- Webhook signatures verified before payload parsing or fulfillment.
-- Idempotency and replay controls active for mutation endpoints.
-- Unit and integration test gates passing in CI.
-- Documentation and package claims aligned with implementation.
+[Report a problem or suggest an improvement](https://github.com/teesofttech/PayBridge/issues).
