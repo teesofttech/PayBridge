@@ -2,7 +2,7 @@
 
 <div class="hero" markdown="1">
 
-**PayBridge.SDK v2.0.0 · .NET 10 · EF Core 10**
+PayBridge.SDK v2.0.0 targets .NET 10 and uses EF Core 10 for persistence.
 
 Create and verify payments from ASP.NET Core through a common interface for
 Paystack, Flutterwave, Stripe and other gateways.
