@@ -65,6 +65,9 @@ public class PaymentGatewayFactoryTests
                 case PaymentGatewayType.PeachPayments:
                     services.AddTransient<PeachPaymentsGateway>();
                     break;
+                case PaymentGatewayType.MtnMomo:
+                    services.AddTransient<MTNMomoGateway>();
+                    break;
             }
         }
 
@@ -125,6 +128,19 @@ public class PaymentGatewayFactoryTests
         gateways.Should().ContainKey(PaymentGatewayType.Paystack);
         gateways[PaymentGatewayType.Paystack].GatewayType
             .Should().Be(PaymentGatewayType.Paystack);
+    }
+
+    [Fact]
+    public void CreateGateways_ReturnsMtnMomo_WhenRegisteredInDI()
+    {
+        var config = GatewayConfigFactory.BuildMtnMomo();
+        var sp = BuildServiceProviderWith(config, PaymentGatewayType.MtnMomo);
+        var factory = new PaymentGatewayFactory(sp, config, BuildLogger().Object);
+
+        var gateways = factory.CreateGateways();
+
+        gateways.Should().ContainKey(PaymentGatewayType.MtnMomo);
+        gateways[PaymentGatewayType.MtnMomo].GatewayType.Should().Be(PaymentGatewayType.MtnMomo);
     }
 
     [Fact]
