@@ -57,10 +57,10 @@ public sealed class MTNMomoGatewayTests
         handler.Requests[1].RequestUri!.AbsolutePath.Should().Be("/collection/v1_0/requesttopay");
         handler.Requests[1].Method.Should().Be(HttpMethod.Post);
         handler.Requests[0].Headers.Authorization!.Scheme.Should().Be("Basic");
-        handler.Requests[0].Headers.Authorization.Parameter.Should().Be(
+        handler.Requests[0].Headers.Authorization!.Parameter.Should().Be(
             Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes("test_api_user:test_api_key")));
         handler.Requests[1].Headers.Authorization!.Scheme.Should().Be("Bearer");
-        handler.Requests[1].Headers.Authorization.Parameter.Should().Be("mtn-test-token");
+        handler.Requests[1].Headers.Authorization!.Parameter.Should().Be("mtn-test-token");
         handler.Requests[1].Headers.GetValues("Ocp-Apim-Subscription-Key").Should().ContainSingle()
             .Which.Should().Be("test_collection_subscription_key");
         handler.Requests[1].Headers.GetValues("X-Target-Environment").Should().ContainSingle()
