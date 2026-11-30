@@ -25,6 +25,7 @@ available on your merchant account with the provider.
 | DPO Group | Yes | Yes | Yes | No | XML API token model |
 | PawaPay | Yes | Yes | Yes | No | Bearer token |
 | PeachPayments | Yes | Yes | Yes | Yes | Bearer AccessToken + signed webhook tuple |
+| Ozow | Yes | Yes | Yes | Yes | OAuth2 client credentials + Svix signed webhook |
 
 ## Test evidence
 

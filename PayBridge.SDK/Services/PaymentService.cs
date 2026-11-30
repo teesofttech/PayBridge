@@ -634,6 +634,11 @@ public class PaymentService : IPaymentService
         {
             return PaymentGatewayType.PeachPayments;
         }
+
+        if (transactionReference.StartsWith("OZ", StringComparison.Ordinal))
+        {
+            return PaymentGatewayType.Ozow;
+        }
         throw new PaymentGatewayException(
             $"Unable to determine gateway from transaction reference '{transactionReference}'. " +
             "Specify a gateway explicitly for verification.");

@@ -22,6 +22,7 @@ public class PaymentGatewayConfig
     public DpoGroupConfig DpoGroup { get; set; } = new();
     public PawaPayConfig PawaPay { get; set; } = new();
     public PeachPaymentsConfig PeachPayments { get; set; } = new();
+    public OzowConfig Ozow { get; set; } = new();
 }
 
 public class PaystackConfig
@@ -183,4 +184,22 @@ public class PeachPaymentsConfig
     /// Set to true to use Peach Payments test/sandbox environment.
     /// </summary>
     public bool IsSandbox { get; set; } = false;
+}
+
+public class OzowConfig
+{
+    /// <summary>OAuth client ID assigned to your Ozow One API application.</summary>
+    public string ClientId { get; set; } = string.Empty;
+
+    /// <summary>OAuth client secret assigned to your Ozow One API application.</summary>
+    public string ClientSecret { get; set; } = string.Empty;
+
+    /// <summary>Site code registered for your Ozow merchant account.</summary>
+    public string SiteCode { get; set; } = string.Empty;
+
+    /// <summary>Webhook signing secret from the Ozow One API webhook subscription.</summary>
+    public string WebhookSecret { get; set; } = string.Empty;
+
+    /// <summary>Use the Ozow staging One API environment.</summary>
+    public bool IsSandbox { get; set; }
 }

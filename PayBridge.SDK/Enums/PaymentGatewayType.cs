@@ -82,5 +82,10 @@ public enum PaymentGatewayType
     /// <summary>
     /// Peach Payments gateway (South Africa, Kenya, Nigeria)
     /// </summary>
-    PeachPayments = 15
+    PeachPayments = 15,
+
+    /// <summary>
+    /// Ozow One API hosted checkout (South Africa)
+    /// </summary>
+    Ozow = 16
 }

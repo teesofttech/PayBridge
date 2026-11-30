@@ -304,6 +304,9 @@ public static class IServiceCollectionExtensions
             case PaymentGatewayType.PeachPayments:
                 AddGatewayRegistration<PeachPaymentsGateway>(services);
                 break;
+            case PaymentGatewayType.Ozow:
+                AddGatewayRegistration<OzowGateway>(services);
+                break;
         }
     }
 
@@ -347,6 +350,7 @@ public static class IServiceCollectionExtensions
             PaymentGatewayType.DpoGroup => HasValue(config.DpoGroup.CompanyToken),
             PaymentGatewayType.PawaPay => HasValue(config.PawaPay.ApiToken),
             PaymentGatewayType.PeachPayments => HasValue(config.PeachPayments.EntityId) && HasValue(config.PeachPayments.AccessToken),
+            PaymentGatewayType.Ozow => HasValue(config.Ozow.ClientId) && HasValue(config.Ozow.ClientSecret) && HasValue(config.Ozow.SiteCode),
             _ => false
         };
     }
@@ -419,6 +423,11 @@ public static class IServiceCollectionExtensions
             case PaymentGatewayType.PeachPayments:
                 AddIfMissing("PaymentGatewayConfig:PeachPayments:EntityId", config.PeachPayments.EntityId);
                 AddIfMissing("PaymentGatewayConfig:PeachPayments:AccessToken", config.PeachPayments.AccessToken);
+                break;
+            case PaymentGatewayType.Ozow:
+                AddIfMissing("PaymentGatewayConfig:Ozow:ClientId", config.Ozow.ClientId);
+                AddIfMissing("PaymentGatewayConfig:Ozow:ClientSecret", config.Ozow.ClientSecret);
+                AddIfMissing("PaymentGatewayConfig:Ozow:SiteCode", config.Ozow.SiteCode);
                 break;
         }
 
