@@ -133,6 +133,9 @@ public static class GatewayExtractor
 
                 case PaymentGatewayType.Korapay:
                     return data.reference;
+
+                case PaymentGatewayType.MtnMomo:
+                    return data.externalId;
             }
 
             // If we couldn't extract a reference using the known formats,
@@ -184,6 +187,7 @@ public static class GatewayExtractor
             PaymentGatewayType.PeachPayments =>
                 GetString(webhookData, "merchantTransactionId") ??
                 GetString(webhookData, "merchant_transaction_id"),
+            PaymentGatewayType.MtnMomo => GetString(webhookData, "externalId"),
             _ => null
         };
     }

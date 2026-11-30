@@ -304,6 +304,9 @@ public static class IServiceCollectionExtensions
             case PaymentGatewayType.PeachPayments:
                 AddGatewayRegistration<PeachPaymentsGateway>(services);
                 break;
+            case PaymentGatewayType.MtnMomo:
+                AddGatewayRegistration<MTNMomoGateway>(services);
+                break;
         }
     }
 
@@ -347,6 +350,7 @@ public static class IServiceCollectionExtensions
             PaymentGatewayType.DpoGroup => HasValue(config.DpoGroup.CompanyToken),
             PaymentGatewayType.PawaPay => HasValue(config.PawaPay.ApiToken),
             PaymentGatewayType.PeachPayments => HasValue(config.PeachPayments.EntityId) && HasValue(config.PeachPayments.AccessToken),
+            PaymentGatewayType.MtnMomo => HasValue(config.MtnMomo.ApiUser) && HasValue(config.MtnMomo.ApiKey) && HasValue(config.MtnMomo.CollectionSubscriptionKey) && HasValue(config.MtnMomo.TargetEnvironment),
             _ => false
         };
     }
@@ -419,6 +423,12 @@ public static class IServiceCollectionExtensions
             case PaymentGatewayType.PeachPayments:
                 AddIfMissing("PaymentGatewayConfig:PeachPayments:EntityId", config.PeachPayments.EntityId);
                 AddIfMissing("PaymentGatewayConfig:PeachPayments:AccessToken", config.PeachPayments.AccessToken);
+                break;
+            case PaymentGatewayType.MtnMomo:
+                AddIfMissing("PaymentGatewayConfig:MtnMomo:ApiUser", config.MtnMomo.ApiUser);
+                AddIfMissing("PaymentGatewayConfig:MtnMomo:ApiKey", config.MtnMomo.ApiKey);
+                AddIfMissing("PaymentGatewayConfig:MtnMomo:CollectionSubscriptionKey", config.MtnMomo.CollectionSubscriptionKey);
+                AddIfMissing("PaymentGatewayConfig:MtnMomo:TargetEnvironment", config.MtnMomo.TargetEnvironment);
                 break;
         }
 
