@@ -51,6 +51,7 @@ public class PaymentGatewayFactory
             TryAddGateway(gateways, PaymentGatewayType.PawaPay);
             TryAddGateway(gateways, PaymentGatewayType.PeachPayments);
             TryAddGateway(gateways, PaymentGatewayType.MtnMomo);
+            TryAddGateway(gateways, PaymentGatewayType.Ozow);
         }
         else
         {
@@ -100,6 +101,7 @@ public class PaymentGatewayFactory
                 PaymentGatewayType.PawaPay => _serviceProvider.GetService<PawaPayGateway>(),
                 PaymentGatewayType.PeachPayments => _serviceProvider.GetService<PeachPaymentsGateway>(),
                 PaymentGatewayType.MtnMomo => _serviceProvider.GetService<MTNMomoGateway>(),
+                PaymentGatewayType.Ozow => _serviceProvider.GetService<OzowGateway>(),
                 _ => null
             };
 

@@ -26,6 +26,7 @@ available on your merchant account with the provider.
 | PawaPay | Yes | Yes | Yes | No | Bearer token |
 | PeachPayments | Yes | Yes | Yes | Yes | Bearer AccessToken + signed webhook tuple |
 | MTN MoMo | Yes | Yes | No | No | API User and API Key for bearer token + Collection subscription key |
+| Ozow | Yes | Yes | Yes | Yes | OAuth2 client credentials + Svix signed webhook |
 
 ## Test evidence
 

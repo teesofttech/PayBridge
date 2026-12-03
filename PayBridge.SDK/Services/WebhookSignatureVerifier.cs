@@ -57,6 +57,7 @@ public sealed class WebhookSignatureVerifier : IWebhookSignatureVerifier
                 HashAlgorithmName.SHA512),
             PaymentGatewayType.Korapay => VerifyKorapay(request),
             PaymentGatewayType.PeachPayments => VerifyPeachPayments(request),
+            PaymentGatewayType.Ozow => VerifyOzow(request),
             _ => WebhookVerificationResult.Invalid(
                 WebhookVerificationFailure.UnsupportedGateway)
         };
@@ -200,6 +201,71 @@ public sealed class WebhookSignatureVerifier : IWebhookSignatureVerifier
         return FixedTimeEqualsHex(expected, signature)
             ? WebhookVerificationResult.Valid
             : WebhookVerificationResult.Invalid(WebhookVerificationFailure.InvalidSignature);
+    }
+
+    private WebhookVerificationResult VerifyOzow(WebhookVerificationRequest request)
+    {
+        if (!HasSecret(config.Ozow.WebhookSecret))
+        {
+            return WebhookVerificationResult.Invalid(WebhookVerificationFailure.MissingConfiguration);
+        }
+
+        if (!TryGetHeader(request.Headers, "svix-id", out var messageId) ||
+            !TryGetHeader(request.Headers, "svix-timestamp", out var timestampText) ||
+            !TryGetHeader(request.Headers, "svix-signature", out var signatureHeader))
+        {
+            return WebhookVerificationResult.Invalid(WebhookVerificationFailure.MissingSignature);
+        }
+
+        if (!long.TryParse(timestampText, out var timestamp))
+        {
+            return WebhookVerificationResult.Invalid(WebhookVerificationFailure.MalformedSignature);
+        }
+
+        if (!IsWithinTolerance(timestamp))
+        {
+            return WebhookVerificationResult.Invalid(WebhookVerificationFailure.TimestampOutsideTolerance);
+        }
+
+        var secret = config.Ozow.WebhookSecret.StartsWith("whsec_", StringComparison.Ordinal)
+            ? config.Ozow.WebhookSecret[6..]
+            : config.Ozow.WebhookSecret;
+        byte[] key;
+        try
+        {
+            key = Convert.FromBase64String(secret);
+        }
+        catch (FormatException)
+        {
+            return WebhookVerificationResult.Invalid(WebhookVerificationFailure.MissingConfiguration);
+        }
+
+        var signedContent = Combine(
+            Encoding.UTF8.GetBytes($"{messageId}.{timestampText}."),
+            request.RawBody);
+        var expected = HMACSHA256.HashData(key, signedContent);
+        foreach (var versionedSignature in signatureHeader.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var parts = versionedSignature.Split(',', 2, StringSplitOptions.TrimEntries);
+            if (parts.Length != 2 || !parts[0].Equals("v1", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            try
+            {
+                if (CryptographicOperations.FixedTimeEquals(expected, Convert.FromBase64String(parts[1])))
+                {
+                    return WebhookVerificationResult.Valid;
+                }
+            }
+            catch (FormatException)
+            {
+                // A later v1 signature in the header may still be valid.
+            }
+        }
+
+        return WebhookVerificationResult.Invalid(WebhookVerificationFailure.InvalidSignature);
     }
 
     private static WebhookVerificationResult VerifyHexHmac(

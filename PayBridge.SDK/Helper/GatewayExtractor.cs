@@ -80,6 +80,12 @@ public static class GatewayExtractor
                 candidates.Add(PaymentGatewayType.Korapay);
             }
 
+            if (GetString(payload, "type")?.StartsWith("transaction.", StringComparison.OrdinalIgnoreCase) == true &&
+                data is { } ozowData && HasString(ozowData, "TransactionReference"))
+            {
+                candidates.Add(PaymentGatewayType.Ozow);
+            }
+
             return candidates.Count switch
             {
                 0 => WebhookGatewayDetectionResult.Unknown,
@@ -136,6 +142,8 @@ public static class GatewayExtractor
 
                 case PaymentGatewayType.MtnMomo:
                     return data.externalId;
+                case PaymentGatewayType.Ozow:
+                    return data.data.TransactionReference;
             }
 
             // If we couldn't extract a reference using the known formats,
@@ -188,6 +196,9 @@ public static class GatewayExtractor
                 GetString(webhookData, "merchantTransactionId") ??
                 GetString(webhookData, "merchant_transaction_id"),
             PaymentGatewayType.MtnMomo => GetString(webhookData, "externalId"),
+            PaymentGatewayType.Ozow =>
+                GetString(webhookData, "data", "TransactionReference") ??
+                GetString(webhookData, "data", "merchantReference"),
             _ => null
         };
     }

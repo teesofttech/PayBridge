@@ -23,6 +23,7 @@ public class PaymentGatewayConfig
     public PawaPayConfig PawaPay { get; set; } = new();
     public PeachPaymentsConfig PeachPayments { get; set; } = new();
     public MtnMomoConfig MtnMomo { get; set; } = new();
+    public OzowConfig Ozow { get; set; } = new();
 }
 
 public class PaystackConfig
@@ -202,4 +203,22 @@ public class MtnMomoConfig
 
     /// <summary>Use the MTN MoMo sandbox API host.</summary>
     public bool IsSandbox { get; set; } = true;
+}
+
+public class OzowConfig
+{
+    /// <summary>OAuth client ID assigned to your Ozow One API application.</summary>
+    public string ClientId { get; set; } = string.Empty;
+
+    /// <summary>OAuth client secret assigned to your Ozow One API application.</summary>
+    public string ClientSecret { get; set; } = string.Empty;
+
+    /// <summary>Site code registered for your Ozow merchant account.</summary>
+    public string SiteCode { get; set; } = string.Empty;
+
+    /// <summary>Webhook signing secret from the Ozow One API webhook subscription.</summary>
+    public string WebhookSecret { get; set; } = string.Empty;
+
+    /// <summary>Use the Ozow staging One API environment.</summary>
+    public bool IsSandbox { get; set; }
 }

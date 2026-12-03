@@ -51,6 +51,7 @@ nav:
   - Quick Start:
       - First payment: quickstart.md
       - Paystack sandbox: paystack-sandbox.md
+      - Ozow One API: ozow.md
       - Upgrade to v2: upgrade-to-v2.md
       - Automatic Routing: automatic-gateway-routing.md
       - Payment Idempotency: payment-idempotency.md
