@@ -82,5 +82,10 @@ public enum PaymentGatewayType
     /// <summary>
     /// Peach Payments gateway (South Africa, Kenya, Nigeria)
     /// </summary>
-    PeachPayments = 15
+    PeachPayments = 15,
+
+    /// <summary>
+    /// MTN Mobile Money Collection API.
+    /// </summary>
+    MtnMomo = 16
 }

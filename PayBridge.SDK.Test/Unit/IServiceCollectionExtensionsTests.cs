@@ -64,6 +64,29 @@ public class IServiceCollectionExtensionsTests
     }
 
     [Fact]
+    public void AddPayBridge_RegistersMtnMomo_WhenConfigured()
+    {
+        var configuration = BuildConfiguration(new Dictionary<string, string?>
+        {
+            ["PaymentGatewayConfig:EnabledGateways:0"] = "MtnMomo",
+            ["PaymentGatewayConfig:MtnMomo:ApiUser"] = "api-user",
+            ["PaymentGatewayConfig:MtnMomo:ApiKey"] = "api-key",
+            ["PaymentGatewayConfig:MtnMomo:CollectionSubscriptionKey"] = "collection-key",
+            ["PaymentGatewayConfig:MtnMomo:TargetEnvironment"] = "mtnnigeria"
+        });
+
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddPayBridge(configuration);
+
+        using var provider = services.BuildServiceProvider();
+        var gateways = provider.GetServices<IPaymentGateway>().ToList();
+
+        gateways.Should().ContainSingle();
+        gateways[0].GatewayType.Should().Be(PaymentGatewayType.MtnMomo);
+    }
+
+    [Fact]
     public void AddPayBridge_WhenEnabledGatewaysIsEmpty_RegistersOnlyConfiguredGateways()
     {
         var configuration = BuildConfiguration(new Dictionary<string, string?>
