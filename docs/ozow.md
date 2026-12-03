@@ -82,6 +82,9 @@ delivery can be retried.
 - A refund is asynchronous. The adapter reports `Pending` until Ozow reports
   `Complete`, then maps that to `Refunded`.
 - Ozow must have sufficient merchant float for a refund.
+- Set a different `RefundRequest.IdempotencyKey` for each refund, and reuse it
+  only when retrying that same refund. Without a key, each call creates a new
+  refund, so a blind retry can refund twice.
 - The adapter's generated reference contains its UTC creation date so it can
   search the corresponding transaction dates when verifying or refunding.
 
