@@ -91,8 +91,8 @@ public sealed class MTNMomoGatewayTests
 
         await gateway.CreatePaymentAsync(PaymentRequestFactory.Build(request => request.Currency = "NGN"));
 
-        handler.Requests[0].RequestUri!.Host.Should().Be("momodeveloper.mtn.com");
-        handler.Requests[1].RequestUri!.Host.Should().Be("momodeveloper.mtn.com");
+        handler.Requests[0].RequestUri!.Host.Should().Be("proxy.momoapi.mtn.com");
+        handler.Requests[1].RequestUri!.Host.Should().Be("proxy.momoapi.mtn.com");
         handler.Requests[1].Headers.GetValues("X-Target-Environment").Should().ContainSingle()
             .Which.Should().Be("mtnnigeria");
     }
