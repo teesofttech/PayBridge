@@ -85,6 +85,11 @@ public enum PaymentGatewayType
     PeachPayments = 15,
 
     /// <summary>
+    /// MTN Mobile Money Collection API.
+    /// </summary>
+    MtnMomo = 16,
+
+    /// <summary>
     /// Ozow One API hosted checkout (South Africa)
     /// </summary>
     Ozow = 17

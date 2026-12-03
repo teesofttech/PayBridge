@@ -30,6 +30,7 @@ For .NET 8, use [PayBridge.SDK 1.2.0](https://www.nuget.org/packages/PayBridge.S
 | Create and verify a mock payment without gateway credentials | [Quick Start](quickstart.md) |
 | Upgrade an existing project to .NET 10 and EF Core 10 | [Upgrade to v2](upgrade-to-v2.md) |
 | Check which gateways support refunds, webhooks and other operations | [Gateway capability matrix](gateway-capability-matrix.md) |
+| Collect a payment with MTN MoMo | [MTN MoMo](mtn-momo.md) |
 | Configure and call a real gateway in a sandbox | [API cookbook](api-cookbook.md) and [example API](https://github.com/teesofttech/PayBridge/tree/v2.0.0/PayBridge.SDK.Example) |
 | Integrate Ozow's ZAR hosted checkout | [Ozow One API guide](ozow.md) |
 | Choose a gateway automatically | [Automatic routing](automatic-gateway-routing.md) |

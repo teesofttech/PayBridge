@@ -182,4 +182,22 @@ public static class GatewayConfigFactory
                 IsSandbox   = isSandbox
             }
         };
+
+    public static PaymentGatewayConfig BuildMtnMomo(
+        string apiUser = "test_api_user",
+        string apiKey = "test_api_key",
+        string subscriptionKey = "test_collection_subscription_key",
+        string targetEnvironment = "mtnnigeria",
+        bool isSandbox = true) =>
+        new()
+        {
+            MtnMomo = new MtnMomoConfig
+            {
+                ApiUser = apiUser,
+                ApiKey = apiKey,
+                CollectionSubscriptionKey = subscriptionKey,
+                TargetEnvironment = targetEnvironment,
+                IsSandbox = isSandbox
+            }
+        };
 }

@@ -22,6 +22,7 @@ public class PaymentGatewayConfig
     public DpoGroupConfig DpoGroup { get; set; } = new();
     public PawaPayConfig PawaPay { get; set; } = new();
     public PeachPaymentsConfig PeachPayments { get; set; } = new();
+    public MtnMomoConfig MtnMomo { get; set; } = new();
     public OzowConfig Ozow { get; set; } = new();
 }
 
@@ -184,6 +185,24 @@ public class PeachPaymentsConfig
     /// Set to true to use Peach Payments test/sandbox environment.
     /// </summary>
     public bool IsSandbox { get; set; } = false;
+}
+
+public class MtnMomoConfig
+{
+    /// <summary>MTN API User generated for the Collection product.</summary>
+    public string ApiUser { get; set; } = string.Empty;
+
+    /// <summary>MTN API Key generated for the Collection product's API User.</summary>
+    public string ApiKey { get; set; } = string.Empty;
+
+    /// <summary>Collection product subscription key for the selected MTN environment.</summary>
+    public string CollectionSubscriptionKey { get; set; } = string.Empty;
+
+    /// <summary>MTN target environment, such as mtnnigeria or mtnghana. Use sandbox for testing.</summary>
+    public string TargetEnvironment { get; set; } = "sandbox";
+
+    /// <summary>Use the MTN MoMo sandbox API host.</summary>
+    public bool IsSandbox { get; set; } = true;
 }
 
 public class OzowConfig

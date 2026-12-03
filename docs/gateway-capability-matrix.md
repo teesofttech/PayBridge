@@ -25,6 +25,7 @@ available on your merchant account with the provider.
 | DPO Group | Yes | Yes | Yes | No | XML API token model |
 | PawaPay | Yes | Yes | Yes | No | Bearer token |
 | PeachPayments | Yes | Yes | Yes | Yes | Bearer AccessToken + signed webhook tuple |
+| MTN MoMo | Yes | Yes | No | No | API User and API Key for bearer token + Collection subscription key |
 | Ozow | Yes | Yes | Yes | Yes | OAuth2 client credentials + Svix signed webhook |
 
 ## Test evidence
@@ -35,6 +36,8 @@ available on your merchant account with the provider.
 
 - PeachPayments has mocked create, verify and refund tests, plus an opt-in
   sandbox suite.
+- MTN MoMo uses the asynchronous Collection request-to-pay flow. Refunds and
+  webhook signature verification are not implemented by this adapter.
 - Flutterwave has mocked refund tests and an
   [opt-in sandbox refund test](flutterwave-refunds.md#sandbox-verification).
 - Sandbox test availability describes the tests included in the repository.

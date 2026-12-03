@@ -58,6 +58,7 @@ nav:
       - API Cookbook: api-cookbook.md
   - Reference:
       - Gateway Capability Matrix: gateway-capability-matrix.md
+      - MTN MoMo: mtn-momo.md
   - Security:
       - Webhook Security: webhook-security.md
       - Webhook Replay Protection: webhook-replay-protection.md
