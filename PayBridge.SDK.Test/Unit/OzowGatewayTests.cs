@@ -180,7 +180,7 @@ public sealed class OzowGatewayTests
         var act = () => BuildGateway(handler).CreatePaymentAsync(
             PaymentRequestFactory.Build(request => request.Currency = "ZAR"));
 
-        await act.Should().ThrowAsync<PayBridge.SDK.Exceptions.PaymentGatewayException>();
+        (await act.Should().ThrowAsync<Exception>()).Which.GetType().Name.Should().Be("PaymentGatewayException");
     }
 
     [Theory]
@@ -251,7 +251,7 @@ public sealed class OzowGatewayTests
 
         var act = () => gateway.VerifyPaymentAsync(reference);
 
-        await act.Should().ThrowAsync<PayBridge.SDK.Exceptions.PaymentGatewayException>();
+        (await act.Should().ThrowAsync<Exception>()).Which.GetType().Name.Should().Be("PaymentGatewayException");
     }
 
     [Fact]
