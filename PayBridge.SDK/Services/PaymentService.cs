@@ -635,7 +635,7 @@ public class PaymentService : IPaymentService
             return PaymentGatewayType.PeachPayments;
         }
 
-        if (transactionReference.StartsWith("OZ", StringComparison.Ordinal))
+        if (transactionReference.StartsWith(GatewayReferencePrefixes.Ozow, StringComparison.Ordinal))
         {
             return PaymentGatewayType.Ozow;
         }
