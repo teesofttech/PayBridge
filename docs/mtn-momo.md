@@ -16,6 +16,9 @@ subscription key from the MTN MoMo Developer Portal. For production, use the
 credentials issued for the target market. The target environment is
 market-specific, for example `mtnnigeria` or `mtnghana`. For sandbox calls,
 set `IsSandbox` to `true`; the adapter sends `X-Target-Environment: sandbox`.
+Sandbox calls go to `sandbox.momodeveloper.mtn.com`. With `IsSandbox` set to
+`false`, calls go to MTN's production API host, `proxy.momoapi.mtn.com`, and
+use your configured target environment.
 
 ```csharp
 builder.Services.AddPayBridge(configuration, options =>
@@ -36,10 +39,17 @@ them in a browser application or commit them to source control.
 
 ## Create and verify a payment
 
-Pass the payer's MSISDN in `CustomerPhone`, an amount and the currency
+Pass the payer's MSISDN in `CustomerPhone` in international format, an amount
+and the currency
 supported by the selected MTN environment. MTN's sandbox example uses EUR;
 production currency must match the configured market. The SDK creates a UUID v4 reference, as
 required by MTN's `X-Reference-Id`, and also uses it as `externalId`.
+
+Set `IdempotencyKey` when a payment request may be retried. The adapter maps the
+same key to the same UUID, so MTN recognises a retry instead of sending the
+payer a second prompt. If MTN answers a retried key with HTTP 409, the adapter
+returns `Pending` with the same reference; call `VerifyPaymentAsync` for the
+current status. Without a key, each call creates a new random reference.
 
 ```csharp
 var payment = await paymentService.CreatePaymentAsync(
@@ -57,6 +67,11 @@ var result = await paymentService.VerifyPaymentAsync(
     payment.TransactionReference,
     PaymentGatewayType.MtnMomo);
 ```
+
+The adapter sends the MSISDN as digits only. It removes spaces, dashes, dots,
+brackets and a leading `+` or `00`, so `+234 801 234 5678` is sent as
+`2348012345678`. It rejects other characters, and numbers outside 8 to 15
+digits, before calling MTN.
 
 Do not treat the initial HTTP 202 response as a completed payment. A successful
 status lookup returns `Successful`; pending requests remain `Pending`, and
