@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Net.Http.Headers;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
@@ -20,7 +21,7 @@ namespace PayBridge.SDK;
 public sealed class MTNMomoGateway : IPaymentGateway
 {
     private const string SandboxBaseUrl = "https://sandbox.momodeveloper.mtn.com";
-    private const string LiveBaseUrl = "https://momodeveloper.mtn.com";
+    private const string LiveBaseUrl = "https://proxy.momoapi.mtn.com";
     private readonly PaymentGatewayConfig _config;
     private readonly HttpClient _httpClient;
     private readonly ILogger<MTNMomoGateway> _logger;
@@ -58,9 +59,17 @@ public sealed class MTNMomoGateway : IPaymentGateway
             throw new ArgumentException("CustomerPhone must contain the payer's MSISDN.", nameof(request));
         }
 
+        var msisdn = NormalizeMsisdn(request.CustomerPhone);
+        if (msisdn is null)
+        {
+            throw new ArgumentException(
+                "CustomerPhone must be an international MSISDN, such as 2348012345678.",
+                nameof(request));
+        }
+
         try
         {
-            var reference = Guid.NewGuid().ToString("D");
+            var reference = CreateReferenceId(request.IdempotencyKey).ToString("D");
             var token = await GetAccessTokenAsync();
             using var message = new HttpRequestMessage(HttpMethod.Post, $"{BaseUrl}/collection/v1_0/requesttopay");
             AddCollectionHeaders(message, token);
@@ -76,7 +85,7 @@ public sealed class MTNMomoGateway : IPaymentGateway
                 amount = request.Amount.ToString("0.##", CultureInfo.InvariantCulture),
                 currency = request.Currency.Trim().ToUpperInvariant(),
                 externalId = reference,
-                payer = new { partyIdType = "MSISDN", partyId = request.CustomerPhone.Trim() },
+                payer = new { partyIdType = "MSISDN", partyId = msisdn },
                 payerMessage = description,
                 payeeNote = description
             };
@@ -84,6 +93,26 @@ public sealed class MTNMomoGateway : IPaymentGateway
 
             using var response = await _httpClient.SendAsync(message);
             var responseBody = await response.Content.ReadAsStringAsync();
+            if (response.StatusCode == System.Net.HttpStatusCode.Conflict &&
+                !string.IsNullOrWhiteSpace(request.IdempotencyKey))
+            {
+                // MTN rejects a reused X-Reference-Id with 409. With an idempotency key
+                // that means this request was already submitted, so report it as pending.
+                _logger.LogInformation("MTN MoMo request-to-pay {Reference} was already submitted", reference);
+                return new PaymentResponse
+                {
+                    Success = true,
+                    TransactionReference = reference,
+                    Status = PaymentStatus.Pending,
+                    Message = "Payment request was already submitted. Verify the payment to read its current status.",
+                    GatewayResponse = new Dictionary<string, string>
+                    {
+                        ["referenceId"] = reference,
+                        ["httpStatus"] = ((int)response.StatusCode).ToString(CultureInfo.InvariantCulture)
+                    }
+                };
+            }
+
             if (response.StatusCode != System.Net.HttpStatusCode.Accepted)
             {
                 _logger.LogWarning("MTN MoMo request-to-pay was rejected with status {StatusCode}", response.StatusCode);
@@ -190,6 +219,25 @@ public sealed class MTNMomoGateway : IPaymentGateway
             "MTN MoMo Collection refunds are not supported by this adapter. The public Refund API contract is documented under a separate product and must be confirmed with MTN before implementation.");
     }
 
+    /// <summary>
+    /// Returns the X-Reference-Id for a request-to-pay. When the caller supplies an
+    /// idempotency key, the same key always maps to the same UUID, so a retried request
+    /// is recognised by MTN instead of sending the payer a second prompt.
+    /// </summary>
+    private static Guid CreateReferenceId(string? idempotencyKey)
+    {
+        if (string.IsNullOrWhiteSpace(idempotencyKey))
+        {
+            return Guid.NewGuid();
+        }
+
+        var hash = SHA256.HashData(Encoding.UTF8.GetBytes($"PayBridge.MtnMomo:{idempotencyKey.Trim()}"));
+        var bytes = hash.AsSpan(0, 16).ToArray();
+        bytes[6] = (byte)((bytes[6] & 0x0F) | 0x40); // version 4 layout, which MTN expects
+        bytes[8] = (byte)((bytes[8] & 0x3F) | 0x80); // RFC 4122 variant
+        return new Guid(bytes, bigEndian: true);
+    }
+
     private async Task<string> GetAccessTokenAsync()
     {
         if (!string.IsNullOrEmpty(_accessToken) && DateTimeOffset.UtcNow < _tokenExpiresAt)
@@ -250,6 +298,36 @@ public sealed class MTNMomoGateway : IPaymentGateway
             ? "sandbox"
             : _config.MtnMomo.TargetEnvironment);
         message.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+    }
+
+    /// <summary>
+    /// MTN expects the MSISDN as digits only, in international format without a
+    /// leading plus sign. Removes common formatting and a leading plus or 00.
+    /// Returns null when the value is not a plausible MSISDN.
+    /// </summary>
+    private static string? NormalizeMsisdn(string phone)
+    {
+        var builder = new StringBuilder(phone.Length);
+        foreach (var character in phone.Trim())
+        {
+            if (char.IsAsciiDigit(character))
+            {
+                builder.Append(character);
+            }
+            else if (character is not (' ' or '-' or '.' or '(' or ')') &&
+                     !(character == '+' && builder.Length == 0))
+            {
+                return null;
+            }
+        }
+
+        var digits = builder.ToString();
+        if (digits.StartsWith("00", StringComparison.Ordinal))
+        {
+            digits = digits[2..];
+        }
+
+        return digits.Length is >= 8 and <= 15 ? digits : null;
     }
 
     private static string? GetString(JsonElement element, string propertyName)
