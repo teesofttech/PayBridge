@@ -23,8 +23,9 @@ Its small ASP.NET Core example creates and verifies a mock payment with
 no provider credentials, external database or real charges.
 
 - [Gateway capability matrix](https://teesofttech.github.io/PayBridge/gateway-capability-matrix/)
-- [Ozow One API guide](https://teesofttech.github.io/PayBridge/ozow/)
   lists the adapters, supported operations and sandbox test evidence.
+- [Ozow One API guide](https://teesofttech.github.io/PayBridge/ozow/)
+  explains Ozow hosted checkout, refunds and signed webhooks.
 - [Example API](https://github.com/teesofttech/PayBridge/tree/master/PayBridge.SDK.Example)
   shows provider configuration and integration flows.
 - [Webhook security](https://teesofttech.github.io/PayBridge/webhook-security/)
