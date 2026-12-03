@@ -87,5 +87,5 @@ public enum PaymentGatewayType
     /// <summary>
     /// Ozow One API hosted checkout (South Africa)
     /// </summary>
-    Ozow = 16
+    Ozow = 17
 }
