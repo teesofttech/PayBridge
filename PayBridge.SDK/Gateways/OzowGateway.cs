@@ -5,6 +5,7 @@ using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using PayBridge.SDK.Application.Dtos;
 using PayBridge.SDK.Application.Dtos.Request;
+using PayBridge.SDK.Constants;
 using PayBridge.SDK.Dtos.Request;
 using PayBridge.SDK.Dtos.Response;
 using PayBridge.SDK.Enums;
@@ -67,7 +68,7 @@ public sealed class OzowGateway : IPaymentGateway
             };
         }
 
-        var merchantReference = $"OZ{DateTimeOffset.UtcNow:yyyyMMdd}{Guid.NewGuid():N}";
+        var merchantReference = $"{GatewayReferencePrefixes.Ozow}{DateTimeOffset.UtcNow:yyyyMMdd}{Guid.NewGuid():N}";
         var payload = new
         {
             siteCode = _config.Ozow.SiteCode,
@@ -215,7 +216,11 @@ public sealed class OzowGateway : IPaymentGateway
                 JsonSerializer.Serialize(payload));
             message.Headers.TryAddWithoutValidation(
                 "Idempotency-Key",
-                string.IsNullOrWhiteSpace(request.IdempotencyKey) ? $"{request.TransactionReference}-refund" : request.IdempotencyKey);
+                // A fixed default key would make Ozow treat a second partial refund as a
+                // duplicate of the first. Without a caller key, each call is a new refund.
+                string.IsNullOrWhiteSpace(request.IdempotencyKey)
+                    ? $"{request.TransactionReference}-refund-{Guid.NewGuid():N}"
+                    : request.IdempotencyKey);
 
             using var response = await _httpClient.SendAsync(message);
             var body = await response.Content.ReadAsStringAsync();
@@ -389,8 +394,10 @@ public sealed class OzowGateway : IPaymentGateway
     private static bool TryGetReferenceDate(string? reference, out DateOnly date)
     {
         date = default;
-        if (reference is not { Length: >= 10 } || !reference.StartsWith("OZ", StringComparison.Ordinal) ||
-            !DateTime.TryParseExact(reference.Substring(2, 8), "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedDate))
+        var prefix = GatewayReferencePrefixes.Ozow;
+        if (reference is null || reference.Length < prefix.Length + 8 ||
+            !reference.StartsWith(prefix, StringComparison.Ordinal) ||
+            !DateTime.TryParseExact(reference.Substring(prefix.Length, 8), "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedDate))
         {
             return false;
         }
