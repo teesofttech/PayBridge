@@ -19,10 +19,16 @@ and refund APIs. PayBridge always sends an explicit amount:
 - an amount greater than the verified transaction is rejected before the refund
   request is sent.
 
-Flutterwave may return a refund as `new`, `pending`, or `processing`; PayBridge
-maps those accepted asynchronous states to `PaymentStatus.Pending`. Completed or
-succeeded responses map to `PaymentStatus.Refunded`, while provider failures map
-to `PaymentStatus.Failed`.
+A bare `completed` from Flutterwave v3 means the refund is awaiting
+disbursement. It maps to `PaymentStatus.Pending`, along with `new`,
+`pending`, `processing`, `pending-momo`, `pending-bank-transfer`, and
+`pending-mpgs`. Unknown or missing statuses also stay pending: confirm the
+current status with Flutterwave using the refund reference before taking
+further action.
+
+Only `completed-bank-transfer`, `completed-momo`, `completed-mpgs`,
+`completed-offline`, and `completed-preauth` map to `PaymentStatus.Refunded`.
+Explicit provider failures map to `PaymentStatus.Failed`.
 
 ## Sandbox verification
 

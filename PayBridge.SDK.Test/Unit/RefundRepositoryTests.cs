@@ -2,6 +2,7 @@ using FluentAssertions;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
+using PayBridge.SDK.Dtos.Response;
 using PayBridge.SDK.Entities;
 using PayBridge.SDK.Enums;
 using Xunit;
@@ -64,6 +65,36 @@ public class RefundRepositoryTests
 
         (await repository.TryReserveAsync(NewRefund("replacement", 100m), 100m))
             .Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData(PaymentStatus.Pending, true, false)]
+    [InlineData(PaymentStatus.Cancelled, false, true)]
+    public async Task FinalizeAsync_does_not_mark_payment_refunded_for_pending_or_cancelled(
+        PaymentStatus status,
+        bool accepted,
+        bool canReserveAgain)
+    {
+        await using var database = await RefundDatabase.CreateAsync();
+        await database.SeedPaymentAsync(100m);
+
+        await using var context = database.CreateContext();
+        var repository = CreateRepository(context);
+        var refund = NewRefund("first", 100m);
+        (await repository.TryReserveAsync(refund, 100m)).Should().BeTrue();
+
+        var result = await repository.FinalizeAsync(refund, new RefundResponse
+        {
+            Success = accepted,
+            Status = status,
+            RefundReference = "provider-refund"
+        });
+
+        result.Status.Should().Be(status);
+        result.RefundReference.Should().Be("provider-refund");
+        (await context.Transactions.SingleAsync()).Status.Should().Be(PaymentStatus.Successful);
+        (await repository.TryReserveAsync(NewRefund("second", 100m), 100m))
+            .Should().Be(canReserveAgain);
     }
 
     [Theory]
