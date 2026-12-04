@@ -3,10 +3,11 @@
 PayBridge records every provider refund attempt. A refund is inserted as
 `Pending` before the provider call so concurrent requests reserve refundable
 balance atomically. Provider responses update the same record to `Pending`,
-`Refunded`, or `Failed`.
+`Refunded`, `Failed`, or `Cancelled`.
 
-Only `Pending` and `Refunded` records consume refundable balance. Failed attempts
-remain available for audit but do not prevent a replacement refund. A payment is
+Only `Pending` and `Refunded` records consume refundable balance. Failed or
+cancelled attempts remain available for audit but do not prevent a replacement
+refund. A payment is
 marked `Refunded` only when cumulative provider-confirmed refunds reach the
 captured payment amount; an asynchronous pending response does not update the
 payment state prematurely.

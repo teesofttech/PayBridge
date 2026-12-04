@@ -83,7 +83,12 @@ Route by currency while preserving deterministic behavior and safe fallback.
 
 ### Refund checklist
 
-- Treat refund as asynchronous by default.
+- Treat refunds as asynchronous by default. For Stripe, only `succeeded`
+  maps to `Refunded`; `pending`, `requires_action`, and unrecognized or
+  missing statuses stay `Pending`. Stripe's `failed` and `canceled` are
+  terminal outcomes.
+- An accepted request is not proof of disbursement. Use the returned status
+  and provider reference to reconcile; do not resubmit a pending refund.
 - Guard against duplicate refund submissions with idempotency keys.
 - Reconcile uncertain provider outcomes using durable persistence jobs.
 

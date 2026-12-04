@@ -200,14 +200,28 @@ public class StripeGateway : IPaymentGateway
 
             if (response.IsSuccessStatusCode)
             {
+                var providerStatus = root.TryGetProperty("status", out var statusElement) &&
+                    statusElement.ValueKind == JsonValueKind.String
+                    ? statusElement.GetString()?.Trim().ToLowerInvariant()
+                    : null;
+                var (status, message) = providerStatus switch
+                {
+                    "succeeded" => (PaymentStatus.Refunded, "Refund processed successfully"),
+                    "failed" => (PaymentStatus.Failed, "Stripe refund failed"),
+                    "canceled" => (PaymentStatus.Cancelled, "Stripe refund was canceled"),
+                    "requires_action" => (PaymentStatus.Pending, "Stripe refund requires action"),
+                    "pending" => (PaymentStatus.Pending, "Stripe refund is pending"),
+                    _ => (PaymentStatus.Pending, "Stripe refund status is not yet confirmed")
+                };
+
                 return new RefundResponse
                 {
-                    Success = true,
+                    Success = status is PaymentStatus.Pending or PaymentStatus.Refunded,
                     RefundReference = root.GetProperty("id").GetString() ?? string.Empty,
                     TransactionReference = request.TransactionReference,
                     Amount = root.GetProperty("amount").GetDecimal() / 100,
-                    Status = PaymentStatus.Refunded,
-                    Message = "Refund processed successfully"
+                    Status = status,
+                    Message = message
                 };
             }
 
@@ -215,7 +229,13 @@ public class StripeGateway : IPaymentGateway
                 ? error.TryGetProperty("message", out var msg) ? msg.GetString() ?? "Unknown error" : "Unknown error"
                 : "Unknown error occurred";
 
-            return new RefundResponse { Success = false, Message = errorMessage };
+            return new RefundResponse
+            {
+                Success = false,
+                TransactionReference = request.TransactionReference,
+                Status = PaymentStatus.Failed,
+                Message = errorMessage
+            };
         }
         catch (Exception ex)
         {

@@ -192,14 +192,16 @@ public class FlutterwaveGateway : IPaymentGateway
                 return FailedRefund(request, GetMessage(root, "Flutterwave refund was rejected"));
             }
 
-            var providerStatus = GetString(data, "status").ToLowerInvariant();
-            var failed = providerStatus is "failed" or "error";
-            var pending = providerStatus is "new" or "pending" or "processing";
-            var responseStatus = failed
-                ? PaymentStatus.Failed
-                : pending
-                    ? PaymentStatus.Pending
-                    : PaymentStatus.Refunded;
+            var providerStatus = GetString(data, "status").Trim().ToLowerInvariant();
+            // Flutterwave v3 uses bare "completed" for refunds awaiting disbursement.
+            var responseStatus = providerStatus switch
+            {
+                "completed-bank-transfer" or "completed-momo" or "completed-mpgs" or
+                    "completed-offline" or "completed-preauth" => PaymentStatus.Refunded,
+                "failed" or "error" => PaymentStatus.Failed,
+                _ => PaymentStatus.Pending
+            };
+            var failed = responseStatus == PaymentStatus.Failed;
             var refundReference = GetString(data, "flw_ref");
             if (string.IsNullOrWhiteSpace(refundReference) &&
                 data.TryGetProperty("id", out var refundId))
@@ -220,7 +222,9 @@ public class FlutterwaveGateway : IPaymentGateway
                 TransactionReference = request.TransactionReference,
                 Message = failed
                     ? GetMessage(root, "Flutterwave refund failed")
-                    : $"Flutterwave {refundType} refund {providerStatus}",
+                    : responseStatus == PaymentStatus.Refunded
+                        ? $"Flutterwave {refundType} refund completed ({providerStatus})"
+                        : $"Flutterwave {refundType} refund is not yet confirmed ({(providerStatus.Length == 0 ? "unknown status" : providerStatus)})",
                 Amount = data.TryGetProperty("amount_refunded", out var refundedAmount) &&
                     refundedAmount.TryGetDecimal(out var parsedAmount)
                         ? parsedAmount

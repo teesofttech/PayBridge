@@ -35,7 +35,7 @@ public class FlutterwaveGatewayRefundTests
         var result = await gateway.RefundPaymentAsync(request);
 
         result.Success.Should().BeTrue();
-        result.Status.Should().Be(PaymentStatus.Refunded);
+        result.Status.Should().Be(PaymentStatus.Pending);
         result.RefundReference.Should().Be("URF_REFUND_123");
         result.TransactionReference.Should().Be("FLW_MERCHANT_REF");
         result.Amount.Should().Be(amount);
@@ -50,6 +50,38 @@ public class FlutterwaveGatewayRefundTests
         payload.RootElement.GetProperty("amount").GetDecimal().Should().Be(amount);
         payload.RootElement.GetProperty("comments").GetString().Should()
             .Be("requested_by_customer");
+    }
+
+    [Theory]
+    [InlineData("new", PaymentStatus.Pending)]
+    [InlineData("pending", PaymentStatus.Pending)]
+    [InlineData("processing", PaymentStatus.Pending)]
+    [InlineData("completed", PaymentStatus.Pending)]
+    [InlineData("pending-momo", PaymentStatus.Pending)]
+    [InlineData("pending-bank-transfer", PaymentStatus.Pending)]
+    [InlineData("pending-mpgs", PaymentStatus.Pending)]
+    [InlineData("completed-bank-transfer", PaymentStatus.Refunded)]
+    [InlineData("completed-momo", PaymentStatus.Refunded)]
+    [InlineData("completed-mpgs", PaymentStatus.Refunded)]
+    [InlineData("completed-offline", PaymentStatus.Refunded)]
+    [InlineData("completed-preauth", PaymentStatus.Refunded)]
+    [InlineData("failed", PaymentStatus.Failed)]
+    [InlineData("error", PaymentStatus.Failed)]
+    [InlineData("new-provider-state", PaymentStatus.Pending)]
+    [InlineData(null, PaymentStatus.Pending)]
+    public async Task RefundPaymentAsync_maps_provider_status(string? status, PaymentStatus expected)
+    {
+        var handler = new MockHttpMessageHandler()
+            .RespondWith(HttpStatusCode.OK, VerificationJson())
+            .RespondWith(HttpStatusCode.OK, RefundJson(500, status));
+        var gateway = CreateGateway(new MockHttpClientFactory(handler));
+
+        var result = await gateway.RefundPaymentAsync(
+            PaymentRequestFactory.BuildRefund(request => request.Amount = 500));
+
+        result.Status.Should().Be(expected);
+        result.Success.Should().Be(expected != PaymentStatus.Failed);
+        result.RefundReference.Should().Be("URF_REFUND_123");
     }
 
     [Fact]
@@ -138,7 +170,7 @@ public class FlutterwaveGatewayRefundTests
             }
         });
 
-    private static string RefundJson(decimal amount, string status) => JsonSerializer.Serialize(
+    private static string RefundJson(decimal amount, string? status) => JsonSerializer.Serialize(
         new
         {
             status = "success",
@@ -151,6 +183,10 @@ public class FlutterwaveGatewayRefundTests
                 status,
                 created_at = "2026-07-18T03:00:00Z"
             }
+        },
+        new JsonSerializerOptions
+        {
+            DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
         });
 
     private sealed class StubHttpClientFactory(HttpMessageHandler handler) : IHttpClientFactory
