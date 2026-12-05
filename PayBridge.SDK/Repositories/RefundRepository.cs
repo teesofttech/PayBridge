@@ -146,7 +146,9 @@ public sealed class RefundRepository(
                 ? trackedRefund.Id
                 : response.RefundReference;
             var previousStatus = trackedRefund.Status;
-            trackedRefund.Status = response.Success ? response.Status : PaymentStatus.Failed;
+            trackedRefund.Status = response.Success || response.Status == PaymentStatus.Cancelled
+                ? response.Status
+                : PaymentStatus.Failed;
             trackedRefund.ProcessedAt = trackedRefund.Status == PaymentStatus.Pending
                 ? null
                 : response.RefundDate == default ? DateTime.UtcNow : response.RefundDate;
